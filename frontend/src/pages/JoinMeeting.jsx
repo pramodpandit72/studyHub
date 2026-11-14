@@ -151,8 +151,8 @@ export const JoinMeeting = () => {
                 onClick={toggleMic}
                 className={`p-3 rounded-full transition shadow-md border ${
                   isAudioEnabled
-                    ? 'bg-white text-black border-white'
-                    : 'bg-neutral-900 text-white border-neutral-700'
+                    ? 'bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-emerald-950 dark:border-emerald-400'
+                    : 'bg-red-600 text-white border-red-600 dark:bg-red-600 dark:text-white dark:border-red-500'
                 }`}
                 title={isAudioEnabled ? 'Mute Mic' : 'Unmute Mic'}
               >
@@ -164,8 +164,8 @@ export const JoinMeeting = () => {
                 onClick={toggleCamera}
                 className={`p-3 rounded-full transition shadow-md border ${
                   isVideoEnabled
-                    ? 'bg-white text-black border-white'
-                    : 'bg-neutral-900 text-white border-neutral-700'
+                    ? 'bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-emerald-950 dark:border-emerald-400'
+                    : 'bg-red-600 text-white border-red-600 dark:bg-red-600 dark:text-white dark:border-red-500'
                 }`}
                 title={isVideoEnabled ? 'Turn Off Camera' : 'Turn On Camera'}
               >

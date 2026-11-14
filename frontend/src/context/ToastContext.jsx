@@ -35,7 +35,7 @@ export const ToastProvider = ({ children }) => {
             {toast.type === 'success' && <span className="font-bold text-base leading-none text-emerald-600 dark:text-emerald-300">✓</span>}
             {toast.type === 'error' && <span className="font-bold text-base leading-none text-red-600 dark:text-red-300">✕</span>}
             {toast.type === 'warning' && <span className="font-bold text-base leading-none text-amber-600 dark:text-amber-300">⚠</span>}
-            {toast.type === 'info' && <span className="font-bold text-base leading-none text-blue-600 dark:text-blue-300">ℹ</span>}
+            {toast.type === 'info' && <span className="font-bold text-base leading-none text-teal-600 dark:text-teal-300">ℹ</span>}
             <span className="leading-snug">{toast.message}</span>
           </div>
         ))}

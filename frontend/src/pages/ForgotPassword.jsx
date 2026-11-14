@@ -269,9 +269,9 @@ export const ForgotPassword = () => {
                       disabled={stepNumber > step}
                       className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition border ${
                         step === stepNumber
-                          ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 border-neutral-900 dark:border-white shadow-xs'
+                          ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 border-emerald-600 dark:border-emerald-400 shadow-xs'
                           : step > stepNumber
-                          ? 'bg-neutral-700 text-white dark:bg-neutral-300 dark:text-neutral-900 border-neutral-700 dark:border-neutral-300 cursor-pointer'
+                          ? 'bg-emerald-700 text-white dark:bg-emerald-400 dark:text-emerald-950 border-emerald-700 dark:border-emerald-400 cursor-pointer'
                           : 'bg-surface-200 dark:bg-surface-700 text-text-tertiary border-transparent'
                       }`}
                       title={`Step ${stepNumber}`}
@@ -282,7 +282,7 @@ export const ForgotPassword = () => {
                       <div
                         className={`h-0.5 w-12 sm:w-16 mx-1 transition ${
                           step > stepNumber
-                            ? 'bg-neutral-700 dark:bg-neutral-300'
+                            ? 'bg-emerald-600 dark:bg-emerald-400'
                             : 'bg-surface-200 dark:bg-surface-700'
                         }`}
                       />
@@ -533,7 +533,7 @@ export const ForgotPassword = () => {
           {/* STEP 4: Success Message */}
           {step === 4 && (
             <div className="text-center py-4 space-y-4">
-              <div className="w-12 h-12 rounded-full bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 mx-auto flex items-center justify-center">
+              <div className="w-12 h-12 rounded-full bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 mx-auto flex items-center justify-center">
                 <CheckCircle2 size={28} />
               </div>
 

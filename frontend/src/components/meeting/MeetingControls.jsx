@@ -34,11 +34,11 @@ export const MeetingControls = ({
   const canShareScreen = isHost || screenShareAllowed;
 
   return (
-    <div className="flex items-center justify-between px-4 sm:px-6 py-3 bg-surface-50 dark:bg-neutral-900 border-t border-border-color dark:border-neutral-800 text-text-primary dark:text-white z-20">
+    <div className="flex items-center justify-between px-4 sm:px-6 py-3 bg-surface-50 dark:bg-surface-900 border-t border-border-color text-text-primary z-20">
       {/* Left: Meeting Status Indicator & Participant Screen Share Permission */}
-      <div className="hidden sm:flex items-center gap-3 text-xs text-text-secondary dark:text-neutral-400">
+      <div className="hidden sm:flex items-center gap-3 text-xs text-text-secondary">
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-neutral-900 dark:bg-white animate-pulse" />
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
           <span>Connected</span>
         </div>
 
@@ -62,8 +62,8 @@ export const MeetingControls = ({
           onClick={onToggleAudio}
           className={`p-3 rounded-full transition shadow-xs border ${
             isAudioEnabled
-              ? 'bg-surface-200 hover:bg-surface-300 text-text-primary border-border-color dark:bg-neutral-800 dark:hover:bg-neutral-700 dark:text-white dark:border-neutral-700'
-              : 'bg-neutral-900 text-white border-neutral-900 dark:bg-neutral-950 dark:text-white dark:border-neutral-600 ring-1 ring-neutral-900/20 dark:ring-white/20'
+              ? 'bg-surface-200 hover:bg-surface-300 text-text-primary border-border-color dark:bg-surface-800 dark:hover:bg-surface-700 dark:text-text-primary dark:border-border-color'
+              : 'bg-red-600 text-white border-red-600 dark:bg-red-600 dark:text-white dark:border-red-500 ring-1 ring-red-500/20'
           }`}
           title={isAudioEnabled ? 'Mute Microphone' : 'Unmute Microphone'}
           aria-label={isAudioEnabled ? 'Mute Microphone' : 'Unmute Microphone'}
@@ -76,8 +76,8 @@ export const MeetingControls = ({
           onClick={onToggleVideo}
           className={`p-3 rounded-full transition shadow-xs border ${
             isVideoEnabled
-              ? 'bg-surface-200 hover:bg-surface-300 text-text-primary border-border-color dark:bg-neutral-800 dark:hover:bg-neutral-700 dark:text-white dark:border-neutral-700'
-              : 'bg-neutral-900 text-white border-neutral-900 dark:bg-neutral-950 dark:text-white dark:border-neutral-600 ring-1 ring-neutral-900/20 dark:ring-white/20'
+              ? 'bg-surface-200 hover:bg-surface-300 text-text-primary border-border-color dark:bg-surface-800 dark:hover:bg-surface-700 dark:text-text-primary dark:border-border-color'
+              : 'bg-red-600 text-white border-red-600 dark:bg-red-600 dark:text-white dark:border-red-500 ring-1 ring-red-500/20'
           }`}
           title={isVideoEnabled ? 'Turn Off Camera' : 'Turn On Camera'}
           aria-label={isVideoEnabled ? 'Turn Off Camera' : 'Turn On Camera'}
@@ -90,10 +90,10 @@ export const MeetingControls = ({
           onClick={onToggleScreenShare}
           className={`p-3 rounded-full transition shadow-xs border ${
             isScreenSharing
-              ? 'bg-neutral-900 text-white border-neutral-900 dark:bg-white dark:text-black dark:border-white'
+              ? 'bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-emerald-950 dark:border-emerald-400'
               : !canShareScreen
-              ? 'bg-surface-100 text-text-tertiary border-border-color opacity-60 cursor-not-allowed dark:bg-neutral-900 dark:text-neutral-500'
-              : 'bg-surface-200 hover:bg-surface-300 text-text-primary border-border-color dark:bg-neutral-800 dark:hover:bg-neutral-700 dark:text-white dark:border-neutral-700'
+              ? 'bg-surface-100 text-text-tertiary border-border-color opacity-60 cursor-not-allowed dark:bg-surface-900 dark:text-text-tertiary'
+              : 'bg-surface-200 hover:bg-surface-300 text-text-primary border-border-color dark:bg-surface-800 dark:hover:bg-surface-700 dark:text-text-primary dark:border-border-color'
           }`}
           title={
             isScreenSharing
@@ -108,22 +108,22 @@ export const MeetingControls = ({
         </button>
 
 
-        <div className="h-6 w-px bg-border-color dark:bg-neutral-800 mx-1 hidden sm:block" />
+        <div className="h-6 w-px bg-border-color mx-1 hidden sm:block" />
 
         {/* Participants toggle */}
         <button
           onClick={onToggleParticipants}
           className={`relative p-3 rounded-full transition border ${
             isParticipantsOpen
-              ? 'bg-neutral-900 text-white border-neutral-900 dark:bg-white dark:text-black dark:border-white'
-              : 'bg-surface-200 hover:bg-surface-300 text-text-primary border-border-color dark:bg-neutral-800 dark:hover:bg-neutral-700 dark:text-neutral-200 dark:border-neutral-700'
+              ? 'bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-emerald-950 dark:border-emerald-400'
+              : 'bg-surface-200 hover:bg-surface-300 text-text-primary border-border-color dark:bg-surface-800 dark:hover:bg-surface-700 dark:text-text-primary dark:border-border-color'
           }`}
           title="Participants"
           aria-label="Participants"
         >
           <Users size={20} />
           {participantCount > 0 && (
-            <span className="absolute -top-1 -right-1 px-1.5 py-0.2 text-[10px] font-bold bg-neutral-900 text-white dark:bg-neutral-700 dark:text-white rounded-full border border-border-color dark:border-neutral-900">
+            <span className="absolute -top-1 -right-1 px-1.5 py-0.2 text-[10px] font-bold bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 rounded-full border border-border-color">
               {participantCount}
             </span>
           )}
@@ -134,15 +134,15 @@ export const MeetingControls = ({
           onClick={onToggleChat}
           className={`relative p-3 rounded-full transition border ${
             isChatOpen
-              ? 'bg-neutral-900 text-white border-neutral-900 dark:bg-white dark:text-black dark:border-white'
-              : 'bg-surface-200 hover:bg-surface-300 text-text-primary border-border-color dark:bg-neutral-800 dark:hover:bg-neutral-700 dark:text-neutral-200 dark:border-neutral-700'
+              ? 'bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-emerald-950 dark:border-emerald-400'
+              : 'bg-surface-200 hover:bg-surface-300 text-text-primary border-border-color dark:bg-surface-800 dark:hover:bg-surface-700 dark:text-text-primary dark:border-border-color'
           }`}
           title="Meeting Chat"
           aria-label="Meeting Chat"
         >
           <MessageSquare size={20} />
           {unreadCount > 0 && !isChatOpen && (
-            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-neutral-900 dark:bg-white rounded-full ring-2 ring-surface-50 dark:ring-neutral-900" />
+            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-500 rounded-full ring-2 ring-surface-50 dark:ring-surface-900" />
           )}
         </button>
 
@@ -151,15 +151,15 @@ export const MeetingControls = ({
           onClick={onTogglePoll}
           className={`relative p-3 rounded-full transition border ${
             isPollOpen
-              ? 'bg-neutral-900 text-white border-neutral-900 dark:bg-white dark:text-black dark:border-white'
-              : 'bg-surface-200 hover:bg-surface-300 text-text-primary border-border-color dark:bg-neutral-800 dark:hover:bg-neutral-700 dark:text-neutral-200 dark:border-neutral-700'
+              ? 'bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-emerald-950 dark:border-emerald-400'
+              : 'bg-surface-200 hover:bg-surface-300 text-text-primary border-border-color dark:bg-surface-800 dark:hover:bg-surface-700 dark:text-text-primary dark:border-border-color'
           }`}
           title="Meeting Polls"
           aria-label="Meeting Polls"
         >
           <BarChart2 size={20} />
           {hasActivePoll && !isPollOpen && (
-            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-neutral-900 dark:bg-white rounded-full ring-2 ring-surface-50 dark:ring-neutral-900" />
+            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-500 rounded-full ring-2 ring-surface-50 dark:ring-surface-900" />
           )}
         </button>
 
@@ -167,7 +167,7 @@ export const MeetingControls = ({
         {isHost ? (
           <button
             onClick={onEndMeeting}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-white border border-neutral-900 dark:bg-neutral-950 dark:hover:bg-neutral-800 dark:text-white dark:border-neutral-500 transition text-xs font-semibold shadow-xs ml-1"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white border border-red-600 dark:bg-red-600 dark:hover:bg-red-500 dark:text-white dark:border-red-500 transition text-xs font-semibold shadow-xs ml-1"
             title="End Meeting for all participants"
             aria-label="End Meeting"
           >
@@ -177,7 +177,7 @@ export const MeetingControls = ({
         ) : (
           <button
             onClick={onLeaveMeeting}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-white border border-neutral-900 dark:bg-neutral-950 dark:hover:bg-neutral-800 dark:text-white dark:border-neutral-500 transition text-xs font-semibold shadow-xs ml-1"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white border border-red-600 dark:bg-red-600 dark:hover:bg-red-500 dark:text-white dark:border-red-500 transition text-xs font-semibold shadow-xs ml-1"
             title="Leave Meeting"
             aria-label="Leave Meeting"
           >

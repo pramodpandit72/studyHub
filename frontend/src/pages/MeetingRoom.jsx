@@ -293,15 +293,15 @@ export const MeetingRoom = () => {
         {/* Unmute Request Modal */}
         {unmuteRequest && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
-            <div className="bg-surface-50 dark:bg-neutral-900 border border-border-color dark:border-neutral-700 rounded-2xl p-6 max-w-sm w-full shadow-2xl text-center space-y-4">
-              <div className="w-12 h-12 rounded-full bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 flex items-center justify-center mx-auto shadow-md">
+            <div className="bg-surface dark:bg-surface border border-border-color rounded-2xl p-6 max-w-sm w-full shadow-2xl text-center space-y-4">
+              <div className="w-12 h-12 rounded-full bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 flex items-center justify-center mx-auto shadow-md">
                 <Mic size={24} />
               </div>
               <div>
-                <h3 className="text-base font-semibold text-text-primary dark:text-white">
+                <h3 className="text-base font-semibold text-text-primary">
                   Host Requested Unmute
                 </h3>
-                <p className="text-xs text-text-secondary dark:text-neutral-400 mt-1">
+                <p className="text-xs text-text-secondary mt-1">
                   {unmuteRequest.hostName} wants you to unmute your microphone.
                 </p>
               </div>
@@ -314,7 +314,7 @@ export const MeetingRoom = () => {
                 </button>
                 <button
                   onClick={acceptUnmuteRequest}
-                  className="btn btn-primary flex-1 text-xs py-2 bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
+                  className="btn btn-primary flex-1 text-xs py-2"
                 >
                   Unmute
                 </button>
@@ -344,8 +344,8 @@ export const MeetingRoom = () => {
                     />
                     {/* Top presentation label */}
                     <div className="absolute top-3 left-3 flex items-center gap-2 z-20">
-                      <span className="px-2.5 py-1 bg-neutral-900/90 text-white rounded-md text-xs font-semibold flex items-center gap-1.5 border border-neutral-700 backdrop-blur-xs">
-                        <Radio size={12} className="animate-pulse" />
+                      <span className="px-2.5 py-1 bg-emerald-950/90 text-white rounded-md text-xs font-semibold flex items-center gap-1.5 border border-emerald-600/50 backdrop-blur-xs">
+                        <Radio size={12} className="animate-pulse text-emerald-400" />
                         You are presenting
                       </span>
                     </div>
@@ -354,7 +354,7 @@ export const MeetingRoom = () => {
                     <div className="absolute top-3 right-3 z-20">
                       <button
                         onClick={stopScreenShare}
-                        className="px-3 py-1.5 bg-neutral-900/90 hover:bg-neutral-800 text-white text-xs font-semibold rounded-md border border-neutral-700 flex items-center gap-1.5 shadow-md transition"
+                        className="px-3 py-1.5 bg-red-600/90 hover:bg-red-700 text-white text-xs font-semibold rounded-md border border-red-500 flex items-center gap-1.5 shadow-md transition"
                         title="Stop sharing your screen"
                       >
                         <MonitorOff size={14} />
@@ -382,8 +382,8 @@ export const MeetingRoom = () => {
                     />
                     {/* Top presentation label */}
                     <div className="absolute top-3 left-3 flex items-center gap-2 z-20">
-                      <span className="px-2.5 py-1 bg-neutral-900/90 text-white rounded-md text-xs font-semibold flex items-center gap-1.5 border border-neutral-700 backdrop-blur-xs">
-                        <Radio size={12} className="animate-pulse" />
+                      <span className="px-2.5 py-1 bg-emerald-950/90 text-white rounded-md text-xs font-semibold flex items-center gap-1.5 border border-emerald-600/50 backdrop-blur-xs">
+                        <Radio size={12} className="animate-pulse text-emerald-400" />
                         {activeScreenShare.user?.name || activeScreenShare.name || 'Participant'}'s Screen
                       </span>
                     </div>
@@ -393,7 +393,7 @@ export const MeetingRoom = () => {
                       <div className="absolute top-3 right-3 z-20">
                         <button
                           onClick={() => stopParticipantScreenShare(activeScreenShare.socketId)}
-                          className="px-2.5 py-1 bg-neutral-900/90 hover:bg-neutral-800 text-white text-xs font-medium rounded-md border border-neutral-700 flex items-center gap-1.5"
+                          className="px-2.5 py-1 bg-red-600/90 hover:bg-red-700 text-white text-xs font-medium rounded-md border border-red-500 flex items-center gap-1.5"
                           title="Stop this participant's screen share"
                         >
                           <MonitorOff size={12} />

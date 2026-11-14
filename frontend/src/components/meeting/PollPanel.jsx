@@ -184,7 +184,7 @@ export const PollPanel = ({
                 <span
                   className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
                     activePoll.isActive
-                      ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
+                      ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950'
                       : 'bg-surface-200 text-text-secondary dark:bg-surface-800'
                   }`}
                 >
@@ -218,7 +218,7 @@ export const PollPanel = ({
                       key={opt.id}
                       className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition text-sm ${
                         selectedOptionId === opt.id
-                          ? 'border-neutral-900 bg-surface-100 dark:border-white dark:bg-surface-800 text-text-primary font-medium'
+                          ? 'border-emerald-600 bg-emerald-50 dark:border-emerald-400 dark:bg-emerald-950/40 text-text-primary font-medium'
                           : 'border-border-color hover:bg-surface-100/50 dark:hover:bg-surface-800/50 text-text-primary'
                       }`}
                     >
@@ -228,7 +228,7 @@ export const PollPanel = ({
                         value={opt.id}
                         checked={selectedOptionId === opt.id}
                         onChange={() => setSelectedOptionId(opt.id)}
-                        className="text-neutral-900 dark:text-white"
+                        className="accent-emerald-600 dark:accent-emerald-400"
                       />
                       <span>{opt.text}</span>
                     </label>
@@ -282,7 +282,7 @@ export const PollPanel = ({
                         {/* Minimalist Progress Bar */}
                         <div className="w-full h-1.5 bg-surface-200 dark:bg-surface-800 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-neutral-900 dark:bg-white rounded-full transition-all duration-300"
+                            className="h-full bg-emerald-600 dark:bg-emerald-400 rounded-full transition-all duration-300"
                             style={{ width: `${percentage}%` }}
                           />
                         </div>

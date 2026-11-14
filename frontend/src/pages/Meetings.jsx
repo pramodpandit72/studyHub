@@ -144,7 +144,7 @@ export const Meetings = () => {
             onClick={() => setSearchParams({ tab: tab.id })}
             className={`pb-3 text-sm font-medium transition border-b-2 ${
               activeTab === tab.id
-                ? 'border-neutral-900 text-neutral-900 dark:border-white dark:text-white font-bold'
+                ? 'border-emerald-600 text-emerald-700 dark:border-emerald-400 dark:text-emerald-300 font-bold'
                 : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >

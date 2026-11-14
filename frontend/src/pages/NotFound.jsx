@@ -9,7 +9,7 @@ export const NotFound = () => {
   return (
     <div className="flex-1 flex flex-col items-center justify-center py-20 px-4 text-center">
       <SEO title="Page Not Found" noindex={true} />
-      <div className="w-14 h-14 rounded-2xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 flex items-center justify-center mb-6">
+      <div className="w-14 h-14 rounded-2xl bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 flex items-center justify-center mb-6">
         <Video size={28} />
       </div>
       <h1 className="text-3xl font-bold text-text-primary">404 — Page Not Found</h1>

@@ -167,8 +167,8 @@ export const ChatPanel = ({ isOpen, onClose, messages = [], onSendMessage, curre
                     attachedFile ? 'w-full sm:w-auto min-w-[210px]' : ''
                   } ${
                     isMe
-                      ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 border-neutral-900 dark:border-white rounded-tr-xs shadow-xs'
-                      : 'bg-white text-neutral-900 dark:bg-surface-800 dark:text-neutral-100 border-border-color rounded-tl-xs shadow-xs'
+                      ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 border-emerald-600 dark:border-emerald-400 rounded-tr-xs shadow-xs'
+                      : 'bg-surface text-text-primary dark:bg-surface-800 dark:text-text-primary border-border-color rounded-tl-xs shadow-xs'
                   }`}
                 >
                   {/* File Attachment */}
@@ -206,7 +206,7 @@ export const ChatPanel = ({ isOpen, onClose, messages = [], onSendMessage, curre
                         <div
                           className={`flex items-center justify-between gap-2.5 p-2 rounded-lg border transition ${
                             isMe
-                              ? 'bg-neutral-800 text-white dark:bg-neutral-100 dark:text-neutral-900 border-neutral-700 dark:border-neutral-200'
+                              ? 'bg-emerald-700 text-white dark:bg-emerald-600 dark:text-emerald-950 border-emerald-600 dark:border-emerald-500'
                               : 'bg-surface-100 dark:bg-surface-900/60 text-text-primary border-border-color'
                           }`}
                         >
@@ -239,7 +239,7 @@ export const ChatPanel = ({ isOpen, onClose, messages = [], onSendMessage, curre
                             download={attachedFile.name}
                             className={`p-1.5 rounded-md shrink-0 transition ${
                               isMe
-                                ? 'hover:bg-white/20 text-white dark:hover:bg-black/10 dark:text-neutral-900'
+                                ? 'hover:bg-white/20 text-white dark:hover:bg-emerald-950/20 dark:text-emerald-950'
                                 : 'hover:bg-surface-200 dark:hover:bg-surface-800 text-text-secondary hover:text-text-primary'
                             }`}
                             title={`Download ${attachedFile.name}`}
@@ -352,14 +352,14 @@ export const ChatPanel = ({ isOpen, onClose, messages = [], onSendMessage, curre
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder={selectedFile ? "Add a caption or send..." : "Type a message..."}
-            className="input-field text-xs py-2 bg-white dark:bg-surface-800 text-neutral-900 dark:text-neutral-100 border border-border-color placeholder:text-neutral-500 dark:placeholder:text-neutral-400 flex-1 min-w-0"
+            className="input-field text-xs py-2 bg-input text-input-foreground border border-border-color placeholder:text-placeholder flex-1 min-w-0"
           />
 
           {/* Send Button */}
           <button
             type="submit"
             disabled={(!text.trim() && !selectedFile) || isReadingFile}
-            className="p-2 bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-neutral-900 rounded-lg disabled:opacity-40 transition shrink-0"
+            className="p-2 bg-emerald-600 hover:bg-emerald-700 text-white dark:bg-emerald-500 dark:hover:bg-emerald-400 dark:text-emerald-950 rounded-lg disabled:opacity-40 transition shrink-0"
             aria-label="Send message"
           >
             <Send size={15} />

@@ -124,7 +124,7 @@ export const Attendance = () => {
               onClick={() => setActiveTab('host')}
               className={`px-3 py-1.5 text-xs font-semibold rounded-md transition ${
                 activeTab === 'host'
-                  ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-xs'
+                  ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 shadow-xs'
                   : 'text-text-secondary hover:text-text-primary'
               }`}
             >
@@ -134,7 +134,7 @@ export const Attendance = () => {
               onClick={() => setActiveTab('my')}
               className={`px-3 py-1.5 text-xs font-semibold rounded-md transition ${
                 activeTab === 'my'
-                  ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-xs'
+                  ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 shadow-xs'
                   : 'text-text-secondary hover:text-text-primary'
               }`}
             >

@@ -102,7 +102,7 @@ export const Feedback = () => {
         {/* Header */}
         <div className="pb-6 border-b border-border-color mb-6">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 flex items-center justify-center">
               <MessageSquare size={18} />
             </div>
             <div>
@@ -119,7 +119,7 @@ export const Feedback = () => {
         {submitted ? (
           /* Confirmation Screen */
           <div className="py-8 text-center space-y-4">
-            <div className="w-12 h-12 rounded-full bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 mx-auto flex items-center justify-center">
+            <div className="w-12 h-12 rounded-full bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 mx-auto flex items-center justify-center">
               <CheckCircle size={24} />
             </div>
             <div>
@@ -158,7 +158,7 @@ export const Feedback = () => {
             {/* Rating Question */}
             <div>
               <label className="label text-sm font-semibold mb-2">
-                How was your experience? <span className="text-neutral-900 dark:text-neutral-100">*</span>
+                How was your experience? <span className="text-emerald-600 dark:text-emerald-400">*</span>
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                 {RATINGS.map((r) => {
@@ -170,8 +170,8 @@ export const Feedback = () => {
                       onClick={() => setRating(r)}
                       className={`p-2.5 rounded-lg border text-xs font-medium text-center transition flex flex-col items-center justify-center gap-1 ${
                         isSelected
-                          ? 'border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-900 shadow-xs'
-                          : 'border-border-color bg-surface-50 dark:bg-surface-800 text-text-primary hover:border-neutral-400'
+                          ? 'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-400 dark:bg-emerald-500 dark:text-emerald-950 shadow-xs'
+                          : 'border-border-color bg-surface-50 dark:bg-surface-800 text-text-primary hover:border-emerald-400'
                       }`}
                     >
                       <span>{isSelected ? '✓ ' + r : r}</span>
@@ -196,7 +196,7 @@ export const Feedback = () => {
                       onClick={() => setCategory(c)}
                       className={`px-3 py-1.5 rounded-full border text-xs font-medium transition ${
                         isSelected
-                          ? 'border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-900'
+                          ? 'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-400 dark:bg-emerald-500 dark:text-emerald-950'
                           : 'border-border-color bg-surface-50 dark:bg-surface-800 text-text-secondary hover:text-text-primary'
                       }`}
                     >

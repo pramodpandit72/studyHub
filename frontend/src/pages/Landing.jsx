@@ -202,7 +202,7 @@ export const Landing = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="flex flex-col items-center text-center">
-              <div className="w-10 h-10 rounded-full bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold flex items-center justify-center text-sm mb-4">
+              <div className="w-10 h-10 rounded-full bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 font-bold flex items-center justify-center text-sm mb-4">
                 1
               </div>
               <h3 className="text-sm font-semibold text-text-primary">Create or Schedule</h3>
@@ -212,7 +212,7 @@ export const Landing = () => {
             </div>
 
             <div className="flex flex-col items-center text-center">
-              <div className="w-10 h-10 rounded-full bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold flex items-center justify-center text-sm mb-4">
+              <div className="w-10 h-10 rounded-full bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 font-bold flex items-center justify-center text-sm mb-4">
                 2
               </div>
               <h3 className="text-sm font-semibold text-text-primary">Share the Code</h3>
@@ -222,7 +222,7 @@ export const Landing = () => {
             </div>
 
             <div className="flex flex-col items-center text-center">
-              <div className="w-10 h-10 rounded-full bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold flex items-center justify-center text-sm mb-4">
+              <div className="w-10 h-10 rounded-full bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 font-bold flex items-center justify-center text-sm mb-4">
                 3
               </div>
               <h3 className="text-sm font-semibold text-text-primary">Connect &amp; Learn</h3>

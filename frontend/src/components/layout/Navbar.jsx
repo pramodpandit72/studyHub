@@ -40,7 +40,7 @@ export const Navbar = () => {
           {/* Brand */}
           <div className="flex items-center gap-6">
             <Link to={isAuthenticated ? '/dashboard' : '/'} className="flex items-center gap-2.5" aria-label="StudyHub Homepage">
-              <div className="w-8 h-8 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 flex items-center justify-center font-bold shadow-xs">
+              <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 flex items-center justify-center font-bold shadow-xs">
                 <Video size={18} />
               </div>
               <span className="text-xl font-bold tracking-tight text-text-primary">
@@ -60,7 +60,7 @@ export const Navbar = () => {
                       className={({ isActive }) =>
                         `flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition ${
                           isActive
-                            ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-xs'
+                            ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 shadow-xs'
                             : 'text-text-secondary hover:text-text-primary hover:bg-surface-100 dark:hover:bg-surface-800'
                         }`
                       }
@@ -184,7 +184,7 @@ export const Navbar = () => {
                     className={({ isActive }) =>
                       `flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium transition ${
                         isActive
-                          ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
+                          ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950'
                           : 'text-text-secondary hover:text-text-primary hover:bg-surface-100 dark:hover:bg-surface-800'
                       }`
                     }

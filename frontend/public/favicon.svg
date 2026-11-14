@@ -1,6 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <!-- Dark Rounded Square Container -->
-  <rect width="64" height="64" rx="16" fill="#121214"/>
+  <defs>
+    <linearGradient id="greenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+  <!-- Green Rounded Square Container -->
+  <rect width="64" height="64" rx="16" fill="url(#greenGrad)"/>
   
   <!-- White Video Camera Icon -->
   <g transform="translate(10, 10) scale(1.8333)" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">

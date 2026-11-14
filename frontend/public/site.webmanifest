@@ -4,8 +4,8 @@
   "description": "Lightweight virtual meetings, online classes, and automated attendance tracking.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#18181b",
+  "background_color": "#F4FAF6",
+  "theme_color": "#059669",
   "icons": [
     {
       "src": "/favicon.svg",

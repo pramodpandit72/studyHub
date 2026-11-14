@@ -55,7 +55,7 @@ export const ParticipantsPanel = ({
               onClick={() => onToggleScreenSharePermission?.(null, !roomScreenShareAllowed)}
               className={`px-2 py-1 rounded font-semibold text-[11px] transition border ${
                 roomScreenShareAllowed
-                  ? 'bg-neutral-900 text-white border-neutral-900 dark:bg-white dark:text-black dark:border-white'
+                  ? 'bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-emerald-950 dark:border-emerald-400'
                   : 'bg-surface-200 text-text-secondary border-border-color hover:text-text-primary'
               }`}
               title={roomScreenShareAllowed ? 'Click to Disable for all participants' : 'Click to Allow for all participants'}
@@ -103,7 +103,7 @@ export const ParticipantsPanel = ({
                   <div className="flex items-center gap-1.5 text-[11px] text-text-secondary mt-0.5">
                     <span className="capitalize">{p.role || 'Participant'}</span>
                     {isSharing && (
-                      <span className="px-1.5 py-0.2 bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 rounded font-bold text-[10px] flex items-center gap-1 animate-pulse">
+                      <span className="px-1.5 py-0.2 bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 rounded font-bold text-[10px] flex items-center gap-1 animate-pulse">
                         <Radio size={9} /> Sharing Screen
                       </span>
                     )}
@@ -165,7 +165,7 @@ export const ParticipantsPanel = ({
                     {isSharing ? (
                       <button
                         onClick={() => onStopParticipantScreenShare?.(p.socketId)}
-                        className="p-1 rounded text-white bg-neutral-900 dark:bg-white dark:text-neutral-900 transition"
+                        className="p-1 rounded text-white bg-emerald-600 dark:bg-emerald-500 dark:text-emerald-950 transition"
                         title="Stop participant's screen share"
                         aria-label="Stop screen share"
                       >

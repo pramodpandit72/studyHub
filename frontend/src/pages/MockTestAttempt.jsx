@@ -766,7 +766,7 @@ export const MockTestAttempt = () => {
                 className={`btn btn-sm flex items-center justify-center gap-1.5 font-semibold text-xs shadow-sm ${
                   isFullscreen
                     ? 'btn-secondary text-text-primary'
-                    : 'bg-neutral-900 text-neutral-100 dark:bg-neutral-100 dark:text-neutral-900 border-text-primary hover:opacity-90'
+                    : 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 border-emerald-600 dark:border-emerald-400 hover:opacity-90'
                 }`}
               >
                 {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
@@ -1533,7 +1533,7 @@ export const MockTestAttempt = () => {
 
             {isFullscreen ? (
               <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-surface-100 dark:bg-surface-800 text-text-primary border border-border-color flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-neutral-900 dark:bg-neutral-100 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 Fullscreen Active
               </span>
             ) : (
@@ -1580,7 +1580,7 @@ export const MockTestAttempt = () => {
             className={`btn btn-sm flex items-center gap-1.5 touch-manipulation text-xs font-semibold ${
               isFullscreen
                 ? 'btn-secondary text-text-primary'
-                : 'bg-neutral-900 text-neutral-100 dark:bg-neutral-100 dark:text-neutral-900 border-text-primary shadow-sm ring-1 ring-neutral-400'
+                : 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 border-emerald-600 dark:border-emerald-400 shadow-sm ring-1 ring-emerald-400/30'
             }`}
             title={isFullscreen ? 'Exit Fullscreen Mode' : 'Enable Fullscreen Mode'}
           >
@@ -1655,7 +1655,7 @@ export const MockTestAttempt = () => {
                     onClick={() => toggleMarkForReview(currentIndex)}
                     className={`btn btn-sm text-xs flex items-center gap-1.5 touch-manipulation transition ${
                       isCurrentMarked
-                        ? 'bg-neutral-800 text-neutral-100 dark:bg-neutral-100 dark:text-neutral-900 font-bold border-text-primary'
+                        ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 font-bold border-emerald-600 dark:border-emerald-400'
                         : 'btn-secondary text-text-secondary hover:text-text-primary'
                     }`}
                     title="Toggle Mark for Review"
@@ -1780,7 +1780,7 @@ export const MockTestAttempt = () => {
               <span>Not Answered ({notAnsweredCount})</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="w-3.5 h-3.5 rounded bg-blue-600 text-white flex items-center justify-center shrink-0">
+              <span className="w-3.5 h-3.5 rounded bg-teal-600 text-white flex items-center justify-center shrink-0">
                 <Bookmark size={8} className="fill-current text-white" />
               </span>
               <span>Marked ({markedCount})</span>
@@ -1846,14 +1846,14 @@ export const MockTestAttempt = () => {
                 if (isCurrent) {
                   // Active clicked question: default color (NOT red), border removed
                   if (isMarked) {
-                    style = 'bg-blue-600 text-white font-bold border-transparent';
+                    style = 'bg-teal-600 text-white font-bold border-transparent';
                   } else if (isAnswered) {
                     style = 'bg-emerald-600 text-white font-bold border-transparent';
                   } else {
                     style = 'bg-surface-200 dark:bg-surface-700 text-text-primary font-bold border-transparent';
                   }
                 } else if (isMarked) {
-                  style = 'bg-blue-600 dark:bg-blue-600 text-white border-blue-600 font-bold shadow-sm hover:bg-blue-700';
+                  style = 'bg-teal-600 dark:bg-teal-600 text-white border-teal-600 font-bold shadow-sm hover:bg-teal-700';
                 } else if (isAnswered) {
                   style = 'bg-emerald-600 dark:bg-emerald-600 text-white border-emerald-600 font-bold shadow-sm hover:bg-emerald-700';
                 } else if (isVisited) {
@@ -1908,7 +1908,7 @@ export const MockTestAttempt = () => {
           onClick={() => toggleMarkForReview(currentIndex)}
           className={`btn btn-sm min-h-[42px] px-3 touch-manipulation flex items-center gap-1.5 text-xs ${
             isCurrentMarked
-              ? 'bg-neutral-800 text-neutral-100 dark:bg-neutral-100 dark:text-neutral-900 font-bold border-text-primary'
+              ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 font-bold border-emerald-600 dark:border-emerald-400'
               : 'btn-secondary text-text-secondary'
           }`}
         >
@@ -1978,7 +1978,7 @@ export const MockTestAttempt = () => {
                 <span>Not Ans ({notAnsweredCount})</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="w-3.5 h-3.5 rounded bg-blue-600 text-white flex items-center justify-center shrink-0">
+                <span className="w-3.5 h-3.5 rounded bg-teal-600 text-white flex items-center justify-center shrink-0">
                   <Bookmark size={8} className="fill-current text-white" />
                 </span>
                 <span>Marked ({markedCount})</span>
@@ -2000,14 +2000,14 @@ export const MockTestAttempt = () => {
                   let style = '';
                   if (isCurrent) {
                     if (isMarked) {
-                      style = 'bg-blue-600 text-white font-bold border-transparent';
+                      style = 'bg-teal-600 text-white font-bold border-transparent';
                     } else if (isAnswered) {
                       style = 'bg-emerald-600 text-white font-bold border-transparent';
                     } else {
                       style = 'bg-surface-200 dark:bg-surface-700 text-text-primary font-bold border-transparent';
                     }
                   } else if (isMarked) {
-                    style = 'bg-blue-600 dark:bg-blue-600 text-white border-blue-600 font-bold shadow-sm';
+                    style = 'bg-teal-600 dark:bg-teal-600 text-white border-teal-600 font-bold shadow-sm';
                   } else if (isAnswered) {
                     style = 'bg-emerald-600 dark:bg-emerald-600 text-white border-emerald-600 font-bold shadow-sm';
                   } else if (isVisited) {

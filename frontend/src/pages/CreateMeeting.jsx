@@ -119,7 +119,7 @@ export const CreateMeeting = () => {
               onClick={() => setMeetingType('instant')}
               className={`flex-1 py-1.5 px-3 rounded-md text-xs font-semibold transition ${
                 meetingType === 'instant'
-                  ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-xs'
+                  ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 shadow-xs'
                   : 'text-text-secondary hover:text-text-primary'
               }`}
             >
@@ -130,7 +130,7 @@ export const CreateMeeting = () => {
               onClick={() => setMeetingType('scheduled')}
               className={`flex-1 py-1.5 px-3 rounded-md text-xs font-semibold transition ${
                 meetingType === 'scheduled'
-                  ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-xs'
+                  ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 shadow-xs'
                   : 'text-text-secondary hover:text-text-primary'
               }`}
             >

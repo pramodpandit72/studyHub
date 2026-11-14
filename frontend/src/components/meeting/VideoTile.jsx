@@ -303,8 +303,8 @@ export const VideoTile = ({
       {/* Presenter connecting state or Avatar Fallback */}
       {!hasAnyVideoContent && isPresenter ? (
         <div className="flex flex-col items-center justify-center p-6 text-center animate-in fade-in duration-200">
-          <div className="w-16 h-16 rounded-2xl bg-neutral-900 border border-neutral-700 flex items-center justify-center text-white mb-3 shadow-lg">
-            <Radio size={28} className="animate-pulse text-indigo-400" />
+          <div className="w-16 h-16 rounded-2xl bg-surface-900 border border-emerald-900/60 flex items-center justify-center text-white mb-3 shadow-lg">
+            <Radio size={28} className="animate-pulse text-emerald-400" />
           </div>
           <span className="text-sm font-semibold text-neutral-200">{name}</span>
           <span className="text-xs text-neutral-400 mt-1">Connecting to screen share...</span>
@@ -314,10 +314,10 @@ export const VideoTile = ({
           <div
             className={`w-20 h-20 ${
               isHost ? 'rounded-2xl' : 'rounded-full'
-            } bg-neutral-900 border-2 flex items-center justify-center text-white text-2xl font-bold shadow-inner transition-all duration-200 ${
+            } bg-surface-900 border-2 flex items-center justify-center text-white text-2xl font-bold shadow-inner transition-all duration-200 ${
               isSpeaking
                 ? 'border-emerald-500 scale-105 shadow-[0_0_15px_rgba(16,185,129,0.4)]'
-                : 'border-neutral-700'
+                : 'border-emerald-900/60'
             }`}
           >
             {name ? name.charAt(0).toUpperCase() : <User size={32} />}

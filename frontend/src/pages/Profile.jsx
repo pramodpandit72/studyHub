@@ -184,7 +184,7 @@ export const Profile = () => {
 
         {isEditing && (
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-neutral-900 text-white dark:bg-white dark:text-neutral-900">
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950">
               Editing Mode
             </span>
           </div>
@@ -359,7 +359,7 @@ export const Profile = () => {
               {/* Full Name */}
               <div>
                 <label className="label" htmlFor="name">
-                  Full Name <span className="text-neutral-900 dark:text-white">*</span>
+                  Full Name <span className="text-emerald-600 dark:text-emerald-400">*</span>
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-tertiary">
@@ -382,7 +382,7 @@ export const Profile = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="label" htmlFor="age">
-                    Age <span className="text-neutral-900 dark:text-white">*</span>
+                    Age <span className="text-emerald-600 dark:text-emerald-400">*</span>
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-tertiary">
@@ -405,7 +405,7 @@ export const Profile = () => {
 
                 <div>
                   <label className="label" htmlFor="role">
-                    Role <span className="text-neutral-900 dark:text-white">*</span>
+                    Role <span className="text-emerald-600 dark:text-emerald-400">*</span>
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-tertiary">

@@ -6,6 +6,7 @@ import { authApi } from '../services/auth.api';
 import { ButtonLoader } from '../components/common/Loader';
 import { Mail, Lock, Eye, EyeOff, ArrowRight, ArrowLeft } from 'lucide-react';
 import { SEO } from '../components/common/SEO';
+import { AuthSplitShell } from '../components/auth/AuthSplitShell';
 
 export const Login = () => {
   const [email, setEmail] = useState('');
@@ -91,26 +92,25 @@ export const Login = () => {
   };
 
   return (
-    <div className="flex-1 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <AuthSplitShell maxWidthClass="max-w-md">
       <SEO
         title="Log In — StudyHub"
         description="Log in to StudyHub to access live video meetings, virtual study rooms, scheduled classes, and automated attendance records."
         canonical="https://studyhub.online/login"
       />
-      <div className="w-full max-w-md">
-        {/* Navigation Bar: Back Button */}
-        <div className="mb-4">
-          <Link
-            to="/"
-            className="btn btn-secondary btn-sm inline-flex items-center gap-1.5"
-          >
-            <ArrowLeft size={15} />
-            <span>← Back to Home</span>
-          </Link>
-        </div>
+      {/* Navigation Bar: Back Button */}
+      <div className="mb-4">
+        <Link
+          to="/"
+          className="btn btn-secondary btn-sm inline-flex items-center gap-1.5"
+        >
+          <ArrowLeft size={15} />
+          <span>← Back to Home</span>
+        </Link>
+      </div>
 
-        {/* Card */}
-        <div className="card p-8 bg-surface-50 dark:bg-surface-800 shadow-md border border-border-color">
+      {/* Card */}
+      <div className="card p-8 bg-surface-50 dark:bg-surface-800 shadow-md border border-border-color">
           <div className="text-center mb-6">
             <h1 className="text-2xl font-bold tracking-tight text-text-primary">
               Log In to StudyHub
@@ -220,8 +220,7 @@ export const Login = () => {
               Create an account
             </Link>
           </div>
-        </div>
       </div>
-    </div>
+    </AuthSplitShell>
   );
 };

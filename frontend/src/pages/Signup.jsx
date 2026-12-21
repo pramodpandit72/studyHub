@@ -21,6 +21,7 @@ import {
   Check,
 } from 'lucide-react';
 import { SEO } from '../components/common/SEO';
+import { AuthSplitShell } from '../components/auth/AuthSplitShell';
 
 const ROLES = [
   'Student',
@@ -322,13 +323,13 @@ export const Signup = () => {
   };
 
   return (
-    <div className="flex-1 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <AuthSplitShell maxWidthClass="max-w-lg">
       <SEO
         title="Create Your Account — StudyHub"
         description="Join StudyHub for free. Create your account with secure email verification to schedule classes, attend live study sessions, and access automated attendance."
         canonical="https://studyhub.online/signup"
       />
-      <div className="w-full max-w-lg">
+      <div>
         {/* Step Navigation Bar: Back Button */}
         {currentStep < 4 && (
           <div className="mb-4">
@@ -853,6 +854,6 @@ export const Signup = () => {
           )}
         </div>
       </div>
-    </div>
+    </AuthSplitShell>
   );
 };

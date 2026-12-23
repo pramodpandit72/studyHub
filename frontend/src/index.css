@@ -614,6 +614,15 @@ html.reading .reading-content h3 {
   margin-bottom: 0.65rem;
 }
 
+/* Preserve crisp contrast on dark-emerald editorial image cards during Reading Mode */
+html.reading .image-card h2,
+html.reading .image-card h3 {
+  color: #ffffff;
+}
+html.reading .image-card p {
+  color: rgba(236, 253, 245, 0.92);
+}
+
 /* Custom Scrollbar (CitySync style) */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }

@@ -127,83 +127,46 @@ export const Landing = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {/* Feature 1 */}
-          <div className="card p-6 flex flex-col justify-between border border-border-color">
-            <div>
-              <div className="w-10 h-10 rounded-lg bg-surface-100 dark:bg-surface-800 text-text-primary flex items-center justify-center mb-4 border border-border-color">
-                <Video size={20} />
+          {[
+            { icon: Video, title: t('landing.f1Title'), desc: t('landing.f1Desc'), img: '/cards/feature-meetings.webp' },
+            { icon: GraduationCap, title: t('landing.f2Title'), desc: t('landing.f2Desc'), img: '/cards/feature-classroom.webp' },
+            { icon: ClipboardList, title: t('landing.f3Title'), desc: t('landing.f3Desc'), img: '/cards/feature-attendance.webp' },
+            { icon: Users, title: t('landing.f4Title'), desc: t('landing.f4Desc'), img: '/cards/feature-moderation.webp' },
+            { icon: MessageSquare, title: t('landing.f5Title'), desc: t('landing.f5Desc'), img: '/cards/feature-chat.webp' },
+            { icon: BarChart3, title: t('landing.f6Title'), desc: t('landing.f6Desc'), img: '/cards/feature-polls.webp' },
+          ].map((feature) => {
+            const Icon = feature.icon;
+            return (
+              <div
+                key={feature.img}
+                className="image-card relative overflow-hidden rounded-xl border border-emerald-800/30 dark:border-emerald-700/40 bg-[#053b2f] p-6 min-h-[210px] flex flex-col justify-between shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 group"
+              >
+                <img
+                  src={feature.img}
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 w-full h-full object-cover object-right transition-transform duration-500 group-hover:scale-105"
+                />
+                <div
+                  className="absolute inset-0 bg-gradient-to-r from-[#03261f]/95 via-[#04362c]/82 to-[#04362c]/25"
+                  aria-hidden="true"
+                />
+                <div className="relative z-10 max-w-[78%]">
+                  <div className="w-10 h-10 rounded-lg bg-white/15 border border-white/25 backdrop-blur-xs text-emerald-100 flex items-center justify-center mb-4">
+                    <Icon size={20} aria-hidden="true" />
+                  </div>
+                  <h3 className="text-base font-bold text-white leading-snug drop-shadow-xs">
+                    {feature.title}
+                  </h3>
+                  <p className="mt-2 text-xs sm:text-sm text-emerald-50/90 leading-relaxed">
+                    {feature.desc}
+                  </p>
+                </div>
               </div>
-              <h3 className="text-base font-semibold text-text-primary">{t('landing.f1Title')}</h3>
-              <p className="mt-2 text-xs sm:text-sm text-text-secondary leading-relaxed">
-                {t('landing.f1Desc')}
-              </p>
-            </div>
-          </div>
-
-          {/* Feature 2 */}
-          <div className="card p-6 flex flex-col justify-between border border-border-color">
-            <div>
-              <div className="w-10 h-10 rounded-lg bg-surface-100 dark:bg-surface-800 text-text-primary flex items-center justify-center mb-4 border border-border-color">
-                <GraduationCap size={20} />
-              </div>
-              <h3 className="text-base font-semibold text-text-primary">{t('landing.f2Title')}</h3>
-              <p className="mt-2 text-xs sm:text-sm text-text-secondary leading-relaxed">
-                {t('landing.f2Desc')}
-              </p>
-            </div>
-          </div>
-
-          {/* Feature 3 */}
-          <div className="card p-6 flex flex-col justify-between border border-border-color">
-            <div>
-              <div className="w-10 h-10 rounded-lg bg-surface-100 dark:bg-surface-800 text-text-primary flex items-center justify-center mb-4 border border-border-color">
-                <ClipboardList size={20} />
-              </div>
-              <h3 className="text-base font-semibold text-text-primary">{t('landing.f3Title')}</h3>
-              <p className="mt-2 text-xs sm:text-sm text-text-secondary leading-relaxed">
-                {t('landing.f3Desc')}
-              </p>
-            </div>
-          </div>
-
-          {/* Feature 4 */}
-          <div className="card p-6 flex flex-col justify-between border border-border-color">
-            <div>
-              <div className="w-10 h-10 rounded-lg bg-surface-100 dark:bg-surface-800 text-text-primary flex items-center justify-center mb-4 border border-border-color">
-                <Users size={20} />
-              </div>
-              <h3 className="text-base font-semibold text-text-primary">{t('landing.f4Title')}</h3>
-              <p className="mt-2 text-xs sm:text-sm text-text-secondary leading-relaxed">
-                {t('landing.f4Desc')}
-              </p>
-            </div>
-          </div>
-
-          {/* Feature 5 */}
-          <div className="card p-6 flex flex-col justify-between border border-border-color">
-            <div>
-              <div className="w-10 h-10 rounded-lg bg-surface-100 dark:bg-surface-800 text-text-primary flex items-center justify-center mb-4 border border-border-color">
-                <MessageSquare size={20} />
-              </div>
-              <h3 className="text-base font-semibold text-text-primary">{t('landing.f5Title')}</h3>
-              <p className="mt-2 text-xs sm:text-sm text-text-secondary leading-relaxed">
-                {t('landing.f5Desc')}
-              </p>
-            </div>
-          </div>
-
-          {/* Feature 6 */}
-          <div className="card p-6 flex flex-col justify-between border border-border-color">
-            <div>
-              <div className="w-10 h-10 rounded-lg bg-surface-100 dark:bg-surface-800 text-text-primary flex items-center justify-center mb-4 border border-border-color">
-                <BarChart3 size={20} />
-              </div>
-              <h3 className="text-base font-semibold text-text-primary">{t('landing.f6Title')}</h3>
-              <p className="mt-2 text-xs sm:text-sm text-text-secondary leading-relaxed">
-                {t('landing.f6Desc')}
-              </p>
-            </div>
-          </div>
+            );
+          })}
         </div>
       </section>
 

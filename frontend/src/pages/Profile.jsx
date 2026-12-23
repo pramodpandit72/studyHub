@@ -267,7 +267,7 @@ export const Profile = () => {
   );
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5 pb-8 w-full space-y-5">
+    <div className="w-full max-w-none px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5 pb-8 space-y-5">
       {/* Hero Identity Card */}
       <section className="card reading-surface p-0 overflow-hidden rounded-2xl border border-border-color shadow-sm">
         {/* Refined Emerald Cover Banner */}
@@ -407,9 +407,9 @@ export const Profile = () => {
       </section>
 
       {/* Main Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Completion & Account Overview */}
-        <aside className="space-y-5 lg:col-span-1">
+        <aside className="space-y-5 lg:col-span-4 xl:col-span-3">
           {/* Profile Completion Card */}
           <div className="card reading-surface rounded-xl p-5 border border-border-color shadow-sm">
             <div className="flex items-center justify-between gap-2">
@@ -519,7 +519,7 @@ export const Profile = () => {
         </aside>
 
         {/* Right Column: Structured Info Cards or Edit Form */}
-        <div className="lg:col-span-2 space-y-5">
+        <div className="lg:col-span-8 xl:col-span-9 space-y-5">
           {!isEditing ? (
             <>
               {/* Personal Information Card */}

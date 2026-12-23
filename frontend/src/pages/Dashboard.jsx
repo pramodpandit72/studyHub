@@ -211,6 +211,7 @@ export const Dashboard = () => {
           {upcomingMeetings.length === 0 ? (
             <div className="card p-6">
               <EmptyState
+                image="/illustrations/spot-meetings-empty.svg"
                 icon={Calendar}
                 title={t('dashboard.noUpcomingTitle')}
                 description={t('dashboard.noUpcomingDesc')}
@@ -290,6 +291,7 @@ export const Dashboard = () => {
           {recentMeetings.length === 0 ? (
             <div className="card p-6">
               <EmptyState
+                image="/illustrations/spot-attendance-empty.svg"
                 icon={Video}
                 title={t('dashboard.noCompletedTitle')}
                 description={t('dashboard.noCompletedDesc')}

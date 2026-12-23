@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 180" fill="none">
+  <defs>
+    <linearGradient id="attGlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="attClip" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#14b8a6"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="130" cy="94" rx="94" ry="62" fill="url(#attGlow)"/>
+  <circle cx="52" cy="124" r="5" fill="#6ee7b7" fill-opacity="0.7"/>
+  <circle cx="212" cy="60" r="6" fill="#5eead4" fill-opacity="0.6"/>
+  <path d="M58 46l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#34d399"/>
+
+  <!-- Clipboard body -->
+  <rect x="78" y="34" width="104" height="122" rx="14" fill="#f0fdfa" stroke="#10b981" stroke-width="2.5"/>
+  <rect x="104" y="24" width="52" height="20" rx="8" fill="url(#attClip)" stroke="#a7f3d0" stroke-width="2"/>
+  <circle cx="130" cy="34" r="3" fill="#ecfdf5"/>
+
+  <!-- Checklist rows -->
+  <rect x="94" y="60" width="16" height="16" rx="5" fill="#10b981"/>
+  <path d="M98 68l3 3 5-6" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="118" y="64" width="48" height="8" rx="4" fill="#6ee7b7"/>
+
+  <rect x="94" y="88" width="16" height="16" rx="5" fill="#14b8a6"/>
+  <path d="M98 96l3 3 5-6" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="118" y="92" width="42" height="8" rx="4" fill="#99f6e4"/>
+
+  <rect x="94" y="116" width="16" height="16" rx="5" fill="#d1fae5" stroke="#34d399" stroke-width="1.5"/>
+  <rect x="118" y="120" width="36" height="8" rx="4" fill="#a7f3d0"/>
+
+  <!-- Floating Clock Badge -->
+  <g transform="translate(166 102)">
+    <circle cx="24" cy="24" r="22" fill="#0d9488" stroke="#ecfdf5" stroke-width="3"/>
+    <path d="M24 14v11l8 5" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

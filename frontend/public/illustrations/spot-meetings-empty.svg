@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 180" fill="none">
+  <defs>
+    <linearGradient id="mtgGlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#14b8a6" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="mtgTop" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#0d9488"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="130" cy="96" rx="96" ry="62" fill="url(#mtgGlow)"/>
+  <circle cx="48" cy="62" r="5" fill="#6ee7b7" fill-opacity="0.7"/>
+  <circle cx="218" cy="128" r="6" fill="#5eead4" fill-opacity="0.6"/>
+  <path d="M210 42l2.6 6.4 6.4 2.6-6.4 2.6-2.6 6.4-2.6-6.4-6.4-2.6 6.4-2.6z" fill="#34d399"/>
+
+  <!-- Calendar Card -->
+  <rect x="66" y="42" width="120" height="104" rx="14" fill="#f0fdfa" stroke="#10b981" stroke-width="2.5"/>
+  <path d="M66 56a14 14 0 0 1 14-14h92a14 14 0 0 1 14 14v18H66V56z" fill="url(#mtgTop)"/>
+  <!-- Calendar rings -->
+  <rect x="94" y="32" width="8" height="20" rx="4" fill="#6ee7b7" stroke="#047857" stroke-width="1.5"/>
+  <rect x="150" y="32" width="8" height="20" rx="4" fill="#6ee7b7" stroke="#047857" stroke-width="1.5"/>
+  <!-- Date grid -->
+  <rect x="82" y="88" width="18" height="16" rx="4" fill="#a7f3d0"/>
+  <rect x="106" y="88" width="18" height="16" rx="4" fill="#d1fae5"/>
+  <rect x="130" y="88" width="18" height="16" rx="4" fill="#10b981"/>
+  <rect x="154" y="88" width="18" height="16" rx="4" fill="#d1fae5"/>
+  <rect x="82" y="112" width="18" height="16" rx="4" fill="#d1fae5"/>
+  <rect x="106" y="112" width="18" height="16" rx="4" fill="#5eead4"/>
+  <rect x="130" y="112" width="18" height="16" rx="4" fill="#d1fae5"/>
+  <rect x="154" y="112" width="18" height="16" rx="4" fill="#a7f3d0"/>
+
+  <!-- Floating Video Bubble -->
+  <g transform="translate(154 96)">
+    <rect x="0" y="0" width="56" height="44" rx="12" fill="#0d9488" stroke="#ccfbf1" stroke-width="3"/>
+    <rect x="12" y="14" width="21" height="16" rx="3" fill="#ffffff"/>
+    <polygon points="35,18 45,13 45,31 35,26" fill="#ffffff"/>
+  </g>
+
+  <!-- Plus badge on left -->
+  <circle cx="64" cy="126" r="15" fill="#10b981" stroke="#ecfdf5" stroke-width="3"/>
+  <path d="M64 119v14M57 126h14" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+</svg>

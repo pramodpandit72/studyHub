@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { attendanceApi, meetingApi } from '../services/meeting.api';
 import { EmptyState } from '../components/common/EmptyState';
 import { PageLoader } from '../components/common/Loader';
@@ -8,13 +8,25 @@ import { useLanguage } from '../context/LanguageContext';
 import {
   ClipboardList,
   Search,
-  ArrowLeft,
+  Download,
 } from 'lucide-react';
+
+const getStatusBadgeClass = (status) => {
+  if (status === 'Present') {
+    return 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60';
+  }
+  if (status === 'Late') {
+    return 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60';
+  }
+  if (status === 'Left Early') {
+    return 'bg-orange-50 text-orange-800 border-orange-200 dark:bg-orange-950/50 dark:text-orange-300 dark:border-orange-800/60';
+  }
+  return 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/60';
+};
 
 export const Attendance = () => {
   const [searchParams] = useSearchParams();
   const meetingIdParam = searchParams.get('meetingId');
-  const navigate = useNavigate();
 
   const { error } = useToast();
   const { t } = useLanguage();
@@ -94,20 +106,39 @@ export const Attendance = () => {
     }
   };
 
-  return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-6">
-      {/* Back Button */}
-      <div>
-        <button
-          onClick={() => navigate('/meetings')}
-          className="btn btn-secondary btn-sm flex items-center gap-1.5"
-          aria-label="Back to Meetings"
-        >
-          <ArrowLeft size={15} aria-hidden="true" />
-          <span>{t('attendance.backToMeetings')}</span>
-        </button>
-      </div>
+  const handleExportCsv = () => {
+    if (filteredRecords.length === 0) return;
+    const escapeCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const headers = ['Name', 'Email', 'Role', 'Joined At', 'Left At', 'Duration (mins)', 'Status'];
+    const lines = [
+      headers.map(escapeCell).join(','),
+      ...filteredRecords.map((rec) =>
+        [
+          rec.user?.name || 'User',
+          rec.user?.email || '',
+          rec.user?.role || 'Student',
+          rec.joinedAt ? new Date(rec.joinedAt).toISOString() : '',
+          rec.leftAt ? new Date(rec.leftAt).toISOString() : '',
+          rec.duration ?? 0,
+          rec.status || '',
+        ]
+          .map(escapeCell)
+          .join(',')
+      ),
+    ];
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `studyhub-attendance-${selectedMeetingId || 'report'}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
 
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8 w-full space-y-6">
       {/* Page Title */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-border-color">
         <div>
@@ -171,37 +202,50 @@ export const Attendance = () => {
               </select>
             </div>
 
-            <div className="relative w-full sm:w-64">
-              <Search size={15} className="absolute left-3 top-2.5 text-text-tertiary" />
-              <input
-                type="text"
-                placeholder={t('attendance.searchPlaceholder')}
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="input-field pl-9 text-xs"
-              />
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <div className="relative flex-1 sm:w-64">
+                <Search size={15} className="absolute left-3 top-2.5 text-text-tertiary" aria-hidden="true" />
+                <input
+                  type="text"
+                  placeholder={t('attendance.searchPlaceholder')}
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="input-field pl-9 text-xs"
+                />
+              </div>
+              {filteredRecords.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleExportCsv}
+                  className="btn btn-secondary btn-sm inline-flex items-center gap-1.5 text-xs shrink-0"
+                  title="Export attendance table to CSV"
+                >
+                  <Download size={13} aria-hidden="true" />
+                  <span className="hidden sm:inline">CSV</span>
+                </button>
+              )}
             </div>
           </div>
 
           {/* Metric Summary Cards */}
           {summary && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <div className="card p-4 border border-border-color">
-                <span className="text-xs text-text-secondary">{t('attendance.totalLogged')}</span>
-                <p className="text-xl font-bold text-text-primary mt-1">{summary.total}</p>
+              <div className="card p-4 border border-border-color border-l-4 border-l-slate-400">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">{t('attendance.totalLogged')}</span>
+                <p className="text-2xl font-extrabold font-mono text-text-primary mt-1">{summary.total}</p>
               </div>
-              <div className="card p-4 border border-border-color">
-                <span className="text-xs text-text-secondary">{t('attendance.present')}</span>
-                <p className="text-xl font-bold text-text-primary mt-1">{summary.present}</p>
+              <div className="card p-4 border border-border-color border-l-4 border-l-emerald-500">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">{t('attendance.present')}</span>
+                <p className="text-2xl font-extrabold font-mono text-text-primary mt-1">{summary.present}</p>
               </div>
-              <div className="card p-4 border border-border-color">
-                <span className="text-xs text-text-secondary">{t('attendance.lateLeftEarly')}</span>
-                <p className="text-xl font-bold text-text-primary mt-1">{summary.late + summary.leftEarly}</p>
+              <div className="card p-4 border border-border-color border-l-4 border-l-amber-500">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">{t('attendance.lateLeftEarly')}</span>
+                <p className="text-2xl font-extrabold font-mono text-text-primary mt-1">{summary.late + summary.leftEarly}</p>
               </div>
-              <div className="card p-4 border border-border-color">
-                <span className="text-xs text-text-secondary">{t('attendance.avgDuration')}</span>
-                <p className="text-xl font-bold text-text-primary mt-1">
-                  {summary.averageDuration} mins
+              <div className="card p-4 border border-border-color border-l-4 border-l-teal-500">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400">{t('attendance.avgDuration')}</span>
+                <p className="text-2xl font-extrabold font-mono text-text-primary mt-1">
+                  {summary.averageDuration} <span className="text-xs font-normal text-text-secondary">mins</span>
                 </p>
               </div>
             </div>
@@ -211,6 +255,7 @@ export const Attendance = () => {
           {filteredRecords.length === 0 ? (
             <div className="card p-8 border border-border-color">
               <EmptyState
+                image="/illustrations/spot-attendance-empty.svg"
                 icon={ClipboardList}
                 title="No attendance records found"
                 description="Participants who join this meeting will automatically be logged here."
@@ -244,7 +289,7 @@ export const Attendance = () => {
                           {rec.duration ? `${rec.duration} mins` : 'Active'}
                         </td>
                         <td className="py-3 px-4">
-                          <span className="badge badge-scheduled">
+                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${getStatusBadgeClass(rec.status)}`}>
                             {rec.status}
                           </span>
                         </td>
@@ -262,6 +307,7 @@ export const Attendance = () => {
           {myAttendance.length === 0 ? (
             <div className="card p-8 border border-border-color">
               <EmptyState
+                image="/illustrations/spot-attendance-empty.svg"
                 icon={ClipboardList}
                 title="No personal attendance recorded"
                 description="Meetings you attend will be recorded here automatically."
@@ -292,7 +338,9 @@ export const Attendance = () => {
                           {rec.duration ? `${rec.duration} mins` : 'In Progress'}
                         </td>
                         <td className="py-3 px-4">
-                          <span className="badge badge-scheduled">{rec.status}</span>
+                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${getStatusBadgeClass(rec.status)}`}>
+                            {rec.status}
+                          </span>
                         </td>
                       </tr>
                     ))}

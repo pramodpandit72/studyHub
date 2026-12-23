@@ -196,38 +196,47 @@ export const JoinMeeting = () => {
         </button>
       </div>
 
-      <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-        {/* Left: Video Preview */}
-        <div className="flex flex-col items-center">
-          <div className="relative w-full aspect-video bg-surface-900 rounded-xl overflow-hidden border border-border-color shadow-md flex items-center justify-center">
+      <div className="w-full grid grid-cols-1 md:grid-cols-12 gap-7 items-center">
+        {/* Left: Google Meet-style Video Preview Stage */}
+        <div className="md:col-span-7 flex flex-col items-center">
+          <div className="relative w-full aspect-video bg-neutral-950 rounded-2xl overflow-hidden border border-border-color shadow-lg flex items-center justify-center ring-1 ring-black/10">
             <video
               ref={videoRef}
               autoPlay
               playsInline
               muted
-              className={`w-full h-full object-contain scale-x-[-1] ${
+              className={`w-full h-full object-cover scale-x-[-1] ${
                 isVideoEnabled ? 'block' : 'hidden'
               }`}
             />
 
             {!isVideoEnabled && (
               <div className="flex flex-col items-center text-center p-4">
-                <div className="w-20 h-20 rounded-full bg-surface-800 border-2 border-surface-700 flex items-center justify-center text-white text-2xl font-bold">
+                <div className="w-20 h-20 rounded-full bg-emerald-800/90 border-2 border-emerald-400/50 flex items-center justify-center text-emerald-50 text-2xl font-bold shadow-md">
                   {user?.name?.charAt(0).toUpperCase() || <User size={32} />}
                 </div>
-                <p className="mt-3 text-xs text-surface-400">Camera is off</p>
+                <p className="mt-3 text-xs font-medium text-neutral-300">Camera is off</p>
               </div>
             )}
 
-            {/* Preview Controls */}
+            {/* Top Name Pill */}
+            <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-sm border border-white/15 text-[11px] font-medium text-white">
+              {user?.name || 'You'}
+            </div>
+
+            {/* Subtle Bottom Vignette */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 to-transparent" />
+
+            {/* Floating Circular Mic / Camera Controls */}
             <div className="absolute bottom-4 left-0 right-0 flex items-center justify-center gap-3 z-10">
               <button
                 type="button"
                 onClick={toggleMic}
-                className={`p-3 rounded-full transition shadow-md border ${
+                aria-label={isAudioEnabled ? 'Mute Mic' : 'Unmute Mic'}
+                className={`p-3.5 rounded-full transition shadow-lg border backdrop-blur-sm cursor-pointer ${
                   isAudioEnabled
-                    ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-emerald-600 dark:text-white dark:border-emerald-500'
-                    : 'bg-red-600 text-white border-red-600 dark:bg-red-600 dark:text-white dark:border-red-500'
+                    ? 'bg-emerald-600/90 hover:bg-emerald-500 text-white border-emerald-400/50'
+                    : 'bg-red-600/95 hover:bg-red-500 text-white border-red-400/50'
                 }`}
                 title={isAudioEnabled ? 'Mute Mic' : 'Unmute Mic'}
               >
@@ -237,10 +246,11 @@ export const JoinMeeting = () => {
               <button
                 type="button"
                 onClick={toggleCamera}
-                className={`p-3 rounded-full transition shadow-md border ${
+                aria-label={isVideoEnabled ? 'Turn Off Camera' : 'Turn On Camera'}
+                className={`p-3.5 rounded-full transition shadow-lg border backdrop-blur-sm cursor-pointer ${
                   isVideoEnabled
-                    ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-emerald-600 dark:text-white dark:border-emerald-500'
-                    : 'bg-red-600 text-white border-red-600 dark:bg-red-600 dark:text-white dark:border-red-500'
+                    ? 'bg-emerald-600/90 hover:bg-emerald-500 text-white border-emerald-400/50'
+                    : 'bg-red-600/95 hover:bg-red-500 text-white border-red-400/50'
                 }`}
                 title={isVideoEnabled ? 'Turn Off Camera' : 'Turn On Camera'}
               >
@@ -248,40 +258,45 @@ export const JoinMeeting = () => {
               </button>
             </div>
           </div>
-          <p className="text-[11px] text-text-secondary mt-2">
-            Check your microphone and camera before entering the meeting.
+          <p className="text-[11px] text-text-secondary mt-2.5">
+            Test your microphone and camera before entering the live room.
           </p>
         </div>
 
         {/* Right: Meeting Info & Join Action */}
-        <div className="card p-6 sm:p-8 space-y-6">
+        <div className="md:col-span-5 card reading-surface rounded-2xl p-6 sm:p-7 space-y-5 shadow-sm border border-border-color">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-surface-100 dark:bg-surface-700 text-text-primary mb-3 border border-border-color">
-              <ShieldCheck size={13} />
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300 mb-3 border border-emerald-200 dark:border-emerald-800/60">
+              <ShieldCheck size={13} aria-hidden="true" />
               Ready to Join
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-text-primary">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-text-primary leading-snug">
               {meeting?.title}
             </h1>
             {meeting?.description && (
-              <p className="text-xs sm:text-sm text-text-secondary mt-2">
+              <p className="text-xs sm:text-sm text-text-secondary mt-2 leading-relaxed">
                 {meeting.description}
               </p>
             )}
           </div>
 
-          <div className="space-y-2 py-3 border-y border-border-color text-xs text-text-secondary">
-            <div className="flex justify-between">
+          <div className="space-y-2.5 py-3.5 border-y border-border-color text-xs text-text-secondary">
+            <div className="flex items-center justify-between">
               <span>Host</span>
               <strong className="text-text-primary">{meeting?.host?.name || 'Instructor'}</strong>
             </div>
-            <div className="flex justify-between">
+            <div className="flex items-center justify-between">
               <span>Meeting Code</span>
-              <span className="font-mono text-text-primary font-bold">{meeting?.meetingCode}</span>
+              <span className="font-mono text-emerald-800 dark:text-emerald-300 font-bold bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800/60">
+                {meeting?.meetingCode}
+              </span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex items-center justify-between">
               <span>Status</span>
-              <span className="capitalize text-text-primary font-medium">{meeting?.status}</span>
+              <span className="capitalize text-text-primary font-semibold inline-flex items-center gap-1.5">
+                {meeting?.status === 'live' && <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />}
+                {meeting?.status}
+              </span>
             </div>
           </div>
 
@@ -289,11 +304,11 @@ export const JoinMeeting = () => {
             <button
               onClick={handleEnterMeeting}
               disabled={joining}
-              className="btn btn-primary w-full py-3 text-sm font-semibold flex items-center justify-center gap-2"
+              className="btn btn-primary w-full py-3 text-sm font-semibold flex items-center justify-center gap-2 shadow-sm"
             >
               {joining ? <ButtonLoader /> : (
                 <>
-                  <LogIn size={16} />
+                  <LogIn size={16} aria-hidden="true" />
                   <span>Join Meeting</span>
                 </>
               )}

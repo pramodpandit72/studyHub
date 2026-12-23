@@ -278,20 +278,27 @@ export const TextShare = () => {
             <span>{t('textShare.backHome')}</span>
           </Link>
 
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-            <div>
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div className="space-y-2.5">
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-text-primary">
                 {t('textShare.pageTitle')}
               </h1>
-              <p className="mt-1.5 text-sm text-text-secondary max-w-2xl">
+              <p className="text-sm text-text-secondary max-w-2xl">
                 {t('textShare.pageSubtitle')}
               </p>
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60 w-fit">
+                <Clock size={13} className="shrink-0" />
+                <span>{t('textShare.ttlBadge')}</span>
+              </div>
             </div>
 
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60 w-fit">
-              <Clock size={13} className="shrink-0" />
-              <span>{t('textShare.ttlBadge')}</span>
-            </div>
+            <img
+              src="/illustrations/spot-share.svg"
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              className="hidden sm:block w-52 md:w-56 h-auto shrink-0 select-none"
+            />
           </div>
         </div>
 

@@ -662,48 +662,84 @@ export const MockTestAttempt = () => {
           </span>
         </div>
 
-        <div className="card p-6 sm:p-8 space-y-6">
-          <div className="border-b border-border-color pb-5">
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-surface-100 dark:bg-surface-800 text-text-primary border border-border-color">
-                Assessment Instructions
-              </span>
-              <span className="text-xs font-semibold px-2 py-0.5 rounded border border-border-color bg-surface-50 dark:bg-surface-800 text-text-secondary">
-                {test.difficulty || 'Medium'} Difficulty
-              </span>
+        <div className="card p-0 overflow-hidden rounded-2xl border border-border-color shadow-sm">
+          {/* Executive Emerald Exam Briefing Header */}
+          <div
+            className="p-6 sm:p-8 text-white relative overflow-hidden"
+            style={{ background: 'linear-gradient(125deg, #064e3b 0%, #047857 55%, #0d9488 100%)' }}
+          >
+            <div className="relative z-10 space-y-2.5">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 backdrop-blur-xs">
+                  Assessment Briefing
+                </span>
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-black/20 border border-white/15">
+                  {test.category}
+                </span>
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-black/20 border border-white/15">
+                  {test.difficulty || 'Medium'} Level
+                </span>
+              </div>
+              <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+                {test.title}
+              </h1>
+              <p className="text-xs sm:text-sm text-emerald-50/90 max-w-2xl leading-relaxed">
+                {test.description || 'Please carefully review the examination guidelines, navigation rules, and session monitoring policies before beginning.'}
+              </p>
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-text-primary">
-              {test.title}
-            </h1>
-            <p className="text-xs sm:text-sm text-text-secondary mt-1 leading-relaxed">
-              {test.description || 'Please carefully review the examination guidelines, navigation rules, and session monitoring policies before beginning.'}
-            </p>
           </div>
 
+          <div className="p-6 sm:p-8 space-y-6">
+
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="p-3.5 rounded-lg border border-border-color bg-surface-50 dark:bg-surface-800/40 text-center">
-              <span className="block text-[11px] text-text-secondary font-medium">Duration</span>
-              <span className="block text-lg font-bold text-text-primary font-mono mt-0.5">
+            <div className="p-3.5 rounded-xl border border-border-color bg-surface-100/70 dark:bg-surface-800/50 text-center">
+              <span className="block text-[10px] uppercase tracking-wider text-text-secondary font-semibold">Duration</span>
+              <span className="block text-lg font-extrabold text-emerald-800 dark:text-emerald-300 font-mono mt-0.5">
                 {test.durationMinutes} Mins
               </span>
             </div>
-            <div className="p-3.5 rounded-lg border border-border-color bg-surface-50 dark:bg-surface-800/40 text-center">
-              <span className="block text-[11px] text-text-secondary font-medium">Questions</span>
-              <span className="block text-lg font-bold text-text-primary font-mono mt-0.5">
+            <div className="p-3.5 rounded-xl border border-border-color bg-surface-100/70 dark:bg-surface-800/50 text-center">
+              <span className="block text-[10px] uppercase tracking-wider text-text-secondary font-semibold">Questions</span>
+              <span className="block text-lg font-extrabold text-text-primary font-mono mt-0.5">
                 {test.questions?.length || 0}
               </span>
             </div>
-            <div className="p-3.5 rounded-lg border border-border-color bg-surface-50 dark:bg-surface-800/40 text-center">
-              <span className="block text-[11px] text-text-secondary font-medium">Total Marks</span>
-              <span className="block text-lg font-bold text-text-primary font-mono mt-0.5">
+            <div className="p-3.5 rounded-xl border border-border-color bg-surface-100/70 dark:bg-surface-800/50 text-center">
+              <span className="block text-[10px] uppercase tracking-wider text-text-secondary font-semibold">Total Marks</span>
+              <span className="block text-lg font-extrabold text-text-primary font-mono mt-0.5">
                 {test.totalMarks}
               </span>
             </div>
-            <div className="p-3.5 rounded-lg border border-border-color bg-surface-50 dark:bg-surface-800/40 text-center">
-              <span className="block text-[11px] text-text-secondary font-medium">Negative Marking</span>
-              <span className="block text-sm font-bold text-text-primary font-mono mt-1">
-                {test.hasNegativeMarking ? `-${test.negativeMarks} marks` : 'None'}
+            <div className="p-3.5 rounded-xl border border-border-color bg-surface-100/70 dark:bg-surface-800/50 text-center">
+              <span className="block text-[10px] uppercase tracking-wider text-text-secondary font-semibold">Negative Marking</span>
+              <span className="block text-base font-extrabold text-rose-700 dark:text-rose-400 font-mono mt-0.5">
+                {test.hasNegativeMarking ? `-${test.negativeMarks}` : 'None'}
               </span>
+            </div>
+          </div>
+
+          {/* Visual CBT Palette Legend Preview */}
+          <div className="p-4 rounded-xl border border-border-color bg-surface-50 dark:bg-surface-800/40 space-y-2.5">
+            <h3 className="text-[11px] font-bold uppercase tracking-wider text-text-primary">
+              Question Palette Guide
+            </h3>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs text-text-secondary">
+              <div className="flex items-center gap-2">
+                <span className="w-6 h-6 rounded-md bg-emerald-600 text-white font-mono text-[11px] font-bold flex items-center justify-center shrink-0">1</span>
+                <span>Answered</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="w-6 h-6 rounded-md bg-red-600 text-white font-mono text-[11px] font-bold flex items-center justify-center shrink-0">2</span>
+                <span>Not Answered</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="w-6 h-6 rounded-md bg-teal-600 text-white font-mono text-[11px] font-bold flex items-center justify-center shrink-0">3</span>
+                <span>Marked Review</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="w-6 h-6 rounded-md bg-surface-100 dark:bg-surface-800 border border-border-color text-text-secondary font-mono text-[11px] font-bold flex items-center justify-center shrink-0">4</span>
+                <span>Not Visited</span>
+              </div>
             </div>
           </div>
 
@@ -847,6 +883,7 @@ export const MockTestAttempt = () => {
                 <ArrowRight size={14} />
               </button>
             </div>
+          </div>
           </div>
         </div>
       </div>
@@ -1002,79 +1039,115 @@ export const MockTestAttempt = () => {
           </span>
         </div>
 
-        <div className="card p-5 sm:p-8 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-border-color">
+        <div className="card p-0 overflow-hidden rounded-2xl border border-border-color shadow-sm">
+          <div
+            className="h-1.5 w-full"
+            style={{
+              background: isPass
+                ? 'linear-gradient(90deg, #059669 0%, #0d9488 100%)'
+                : 'linear-gradient(90deg, #d97706 0%, #e11d48 100%)',
+            }}
+          />
+          <div className="p-5 sm:p-8 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 pb-6 border-b border-border-color">
             <div>
-              <div className="flex items-center gap-2 mb-1 flex-wrap">
-                <span className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-surface-100 dark:bg-surface-800 text-text-primary border border-border-color">
-                  Test Evaluation Report
+              <div className="flex items-center gap-2 mb-2 flex-wrap">
+                <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-surface-100 dark:bg-surface-800 text-text-primary border border-border-color">
+                  Official Evaluation Report
                 </span>
                 <span
-                  className={`text-xs font-semibold px-2 py-0.5 rounded border border-border-color ${
+                  className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
                     isPass
-                      ? 'bg-surface-100 dark:bg-surface-800 text-text-primary font-bold'
-                      : 'bg-surface-200 dark:bg-surface-700 text-text-secondary'
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60'
+                      : 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60'
                   }`}
                 >
                   {isPass ? 'PASSED CUTOFF' : 'NEEDS PRACTICE'}
                 </span>
               </div>
-              <h1 className="text-xl sm:text-2xl font-bold text-text-primary">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-text-primary">
                 {result.mockTestTitle || test.title}
               </h1>
-              <div className="flex flex-wrap items-center gap-2 mt-2 pt-0.5">
+              <div className="flex flex-wrap items-center gap-2 mt-2.5">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono bg-surface-100 dark:bg-surface-800 border border-border-color text-text-primary">
                   <Calendar size={13} className="text-text-secondary" />
                   <span className="text-text-secondary">Started:</span>
                   <strong className="font-semibold">{formatDateTime(result.startedAt || result.createdAt)}</strong>
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono bg-surface-100 dark:bg-surface-800 border border-border-color text-text-primary">
-                  <CheckCircle2 size={13} className="text-text-secondary" />
+                  <CheckCircle2 size={13} className="text-emerald-600 dark:text-emerald-400" />
                   <span className="text-text-secondary">Submitted:</span>
                   <strong className="font-semibold">{formatDateTime(result.submittedAt || result.createdAt)}</strong>
                 </span>
                 {result.timeSpentSeconds !== undefined && (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono bg-surface-100 dark:bg-surface-800 border border-border-color text-text-secondary">
                     <Clock size={13} />
-                    <span>Practice Duration: {Math.floor(result.timeSpentSeconds / 60)}m {result.timeSpentSeconds % 60}s</span>
+                    <span>Duration: {Math.floor(result.timeSpentSeconds / 60)}m {result.timeSpentSeconds % 60}s</span>
                   </span>
                 )}
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-surface-100 dark:bg-surface-800 border border-border-color text-center min-w-[150px]">
-              <span className="text-xs text-text-secondary font-medium block">Total Score</span>
-              <span className="text-2xl sm:text-3xl font-extrabold text-text-primary font-mono block mt-1">
-                {result.score} <span className="text-xs sm:text-sm text-text-secondary font-normal">/ {result.totalMarks}</span>
-              </span>
-              <span className="text-xs font-bold text-text-secondary block mt-0.5 font-mono">
-                {result.percentage}% Marks
-              </span>
+            {/* Circular SVG Score Gauge */}
+            <div className="flex items-center gap-4 p-4 rounded-2xl bg-surface-50 dark:bg-surface-800/60 border border-border-color shrink-0">
+              <div className="relative w-20 h-20 flex items-center justify-center">
+                <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80" aria-hidden="true">
+                  <circle
+                    cx="40" cy="40" r="33"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="7"
+                    className="text-surface-200 dark:text-surface-700"
+                  />
+                  <circle
+                    cx="40" cy="40" r="33"
+                    fill="none"
+                    stroke={isPass ? '#059669' : '#d97706'}
+                    strokeWidth="7"
+                    strokeLinecap="round"
+                    strokeDasharray={`${2 * Math.PI * 33}`}
+                    strokeDashoffset={`${2 * Math.PI * 33 * (1 - Math.min(100, Math.max(0, Number(result.percentage) || 0)) / 100)}`}
+                  />
+                </svg>
+                <span className="absolute text-base font-extrabold font-mono text-text-primary">
+                  {Math.round(Number(result.percentage) || 0)}%
+                </span>
+              </div>
+              <div className="text-left pr-1">
+                <span className="text-[11px] uppercase tracking-wider text-text-secondary font-semibold block">Total Score</span>
+                <span className="text-2xl font-extrabold text-text-primary font-mono block leading-tight mt-0.5">
+                  {result.score}
+                  <span className="text-sm text-text-secondary font-normal"> / {result.totalMarks}</span>
+                </span>
+                <span className="text-[11px] text-text-secondary font-mono block mt-0.5">
+                  {result.percentage}% marks
+                </span>
+              </div>
             </div>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-            <div className="p-3 rounded-lg border border-border-color bg-surface-50 dark:bg-surface-800/40">
-              <span className="block text-xs text-text-secondary">Total Questions</span>
-              <span className="block text-lg font-bold text-text-primary font-mono mt-0.5">
+            <div className="p-3.5 rounded-xl border border-border-color bg-surface-50 dark:bg-surface-800/40">
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-text-secondary">Total Qs</span>
+              <span className="block text-xl font-extrabold text-text-primary font-mono mt-0.5">
                 {result.totalQuestions || result.answers?.length || 0}
               </span>
             </div>
-            <div className="p-3 rounded-lg border border-border-color bg-surface-50 dark:bg-surface-800/40">
-              <span className="block text-xs text-text-secondary">Correct</span>
-              <span className="block text-lg font-bold text-text-primary font-mono mt-0.5">
+            <div className="p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/30">
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">Correct</span>
+              <span className="block text-xl font-extrabold text-emerald-700 dark:text-emerald-300 font-mono mt-0.5">
                 {result.correctCount}
               </span>
             </div>
-            <div className="p-3 rounded-lg border border-border-color bg-surface-50 dark:bg-surface-800/40">
-              <span className="block text-xs text-text-secondary">Incorrect</span>
-              <span className="block text-lg font-bold text-text-primary font-mono mt-0.5">
+            <div className="p-3.5 rounded-xl border border-rose-200 dark:border-rose-800/60 bg-rose-50/70 dark:bg-rose-950/30">
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-rose-800 dark:text-rose-300">Incorrect</span>
+              <span className="block text-xl font-extrabold text-rose-700 dark:text-rose-300 font-mono mt-0.5">
                 {result.incorrectCount}
               </span>
             </div>
-            <div className="p-3 rounded-lg border border-border-color bg-surface-50 dark:bg-surface-800/40">
-              <span className="block text-xs text-text-secondary">Accuracy</span>
-              <span className="block text-lg font-bold text-text-primary font-mono mt-0.5">
+            <div className="p-3.5 rounded-xl border border-teal-200 dark:border-teal-800/60 bg-teal-50/70 dark:bg-teal-950/30">
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-teal-800 dark:text-teal-300">Accuracy</span>
+              <span className="block text-xl font-extrabold text-teal-700 dark:text-teal-300 font-mono mt-0.5">
                 {accuracy}%
               </span>
             </div>
@@ -1153,6 +1226,7 @@ export const MockTestAttempt = () => {
             <Link to="/dashboard" className="btn btn-secondary btn-sm touch-manipulation">
               Back to Dashboard
             </Link>
+          </div>
           </div>
         </div>
 
@@ -1248,7 +1322,7 @@ export const MockTestAttempt = () => {
                   onClick={() => setReviewFilter(tab.id)}
                   className={`text-[11px] px-2.5 py-1 rounded-md font-semibold transition touch-manipulation ${
                     reviewFilter === tab.id
-                      ? 'bg-surface-0 dark:bg-surface-700 text-text-primary shadow-sm border border-border-color'
+                      ? 'bg-emerald-700 text-white dark:bg-emerald-600 shadow-xs'
                       : 'text-text-secondary hover:text-text-primary'
                   }`}
                 >
@@ -1304,9 +1378,9 @@ export const MockTestAttempt = () => {
 
                         let style = 'bg-surface-50 dark:bg-surface-800/40 border-border-color text-text-secondary';
                         if (isOptionCorrect) {
-                          style = 'bg-surface-100 dark:bg-surface-700/80 border-text-primary text-text-primary font-semibold';
+                          style = 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-semibold';
                         } else if (isOptionSelected && !isUserCorrect) {
-                          style = 'bg-surface-200 dark:bg-surface-800 border-neutral-500 text-text-primary line-through';
+                          style = 'bg-rose-50 dark:bg-rose-950/40 border-rose-400 text-rose-900 dark:text-rose-200 line-through';
                         }
 
                         return (
@@ -1524,7 +1598,12 @@ export const MockTestAttempt = () => {
         </div>
       )}
 
-      <div className="card p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sticky z-20 ${isFullscreen ? 'top-0' : 'top-16'} backdrop-blur-md bg-surface-0/95 dark:bg-surface-900/95 shadow-sm">
+      <div
+        className={`card p-0 overflow-hidden sticky z-20 ${
+          isFullscreen ? 'top-0' : 'top-16'
+        } backdrop-blur-md bg-white/95 dark:bg-surface-900/95 shadow-sm border-border-color`}
+      >
+        <div className="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-surface-100 dark:bg-surface-800 text-text-primary border border-border-color">
@@ -1613,8 +1692,10 @@ export const MockTestAttempt = () => {
           <div
             className={`px-3 py-1.5 rounded-lg border font-mono font-bold text-xs sm:text-sm flex items-center gap-2 ${
               isTimeLow
-                ? 'bg-surface-200 dark:bg-surface-700 border-neutral-500 text-text-primary animate-pulse'
-                : 'bg-surface-100 dark:bg-surface-800 border-border-color text-text-primary'
+                ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-400 text-rose-700 dark:text-rose-300 animate-pulse'
+                : timeLeft < 300
+                ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-400 text-amber-800 dark:text-amber-300'
+                : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300'
             }`}
           >
             <Clock size={15} />
@@ -1630,6 +1711,14 @@ export const MockTestAttempt = () => {
             <span className="sm:hidden">Submit</span>
           </button>
         </div>
+        </div>
+        {/* Live Progress Bar across bottom edge of sticky CBT header */}
+        <div className="h-1 w-full bg-surface-100 dark:bg-surface-800 overflow-hidden">
+          <div
+            className="h-full bg-emerald-600 dark:bg-emerald-500 transition-all duration-300"
+            style={{ width: `${totalQuestions > 0 ? Math.round((attemptedCount / totalQuestions) * 100) : 0}%` }}
+          />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
@@ -1638,8 +1727,12 @@ export const MockTestAttempt = () => {
             <div className="space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-border-color flex-wrap gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs sm:text-sm font-bold text-text-primary font-mono">
-                    Question {currentIndex + 1} of {test.questions?.length}
+                  <span className="text-xs sm:text-sm font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 px-2.5 py-0.5 rounded-full font-mono">
+                    Q {currentIndex + 1} / {test.questions?.length}
+                  </span>
+                  <span className="text-[11px] font-mono text-text-secondary px-2 py-0.5 rounded bg-surface-100 dark:bg-surface-800 border border-border-color">
+                    +{currentQuestion?.marks ?? test.marksPerQuestion ?? 2}
+                    {test.hasNegativeMarking ? ` / -${currentQuestion?.negativeMarks ?? test.negativeMarks ?? 0.5}` : ''}
                   </span>
                   {isCurrentMarked && (
                     <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-surface-200 dark:bg-surface-700 text-text-primary border border-border-color flex items-center gap-1">
@@ -1688,17 +1781,17 @@ export const MockTestAttempt = () => {
                       key={optIdx}
                       type="button"
                       onClick={() => handleOptionSelect(optIdx)}
-                      className={`w-full p-3.5 sm:p-4 rounded-xl border text-left text-xs sm:text-sm font-medium transition flex items-center gap-3.5 group touch-manipulation select-none active:scale-[0.99] min-h-[48px] ${
+                      className={`w-full p-3.5 sm:p-4 rounded-xl border text-left text-xs sm:text-sm font-medium transition flex items-center gap-3.5 group touch-manipulation select-none active:scale-[0.99] min-h-[50px] cursor-pointer ${
                         isSelected
-                          ? 'border-text-primary bg-surface-100 dark:bg-surface-800 text-text-primary shadow-sm'
-                          : 'border-border-color bg-surface-50 dark:bg-surface-800/40 text-text-secondary hover:border-neutral-500 hover:text-text-primary'
+                          ? 'border-emerald-600 bg-emerald-50 dark:border-emerald-500 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100 shadow-xs ring-1 ring-emerald-500/20'
+                          : 'border-border-color bg-white dark:bg-surface-800/40 text-text-primary hover:border-emerald-500/60 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20'
                       }`}
                     >
                       <div
-                        className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 font-mono text-xs font-bold transition ${
+                        className={`w-7 h-7 rounded-full border flex items-center justify-center shrink-0 font-mono text-xs font-bold transition ${
                           isSelected
-                            ? 'border-text-primary bg-text-primary text-surface-50'
-                            : 'border-border-color bg-surface-100 dark:bg-surface-700 text-text-secondary group-hover:border-neutral-500 group-hover:text-text-primary'
+                            ? 'border-emerald-700 bg-emerald-700 text-white dark:border-emerald-500 dark:bg-emerald-500'
+                            : 'border-border-color bg-surface-100 dark:bg-surface-700 text-text-secondary group-hover:border-emerald-500 group-hover:text-emerald-700 dark:group-hover:text-emerald-300'
                         }`}
                       >
                         {String.fromCharCode(65 + optIdx)}
@@ -1892,7 +1985,7 @@ export const MockTestAttempt = () => {
         </div>
       </div>
 
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface-0/95 dark:bg-surface-900/95 backdrop-blur-md border-t border-border-color px-4 py-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg flex items-center justify-between gap-2">
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-surface-900/95 backdrop-blur-md border-t border-border-color px-4 py-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg flex items-center justify-between gap-2">
         <button
           onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
           disabled={currentIndex === 0}
@@ -2065,7 +2158,7 @@ export const MockTestAttempt = () => {
       {/* Pause & Resume Later Confirmation Modal */}
       {showPauseModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="card max-w-md w-full p-6 space-y-5 border-neutral-500 shadow-xl bg-surface-0 dark:bg-surface-900">
+          <div className="card max-w-md w-full p-6 space-y-5 border-neutral-500 shadow-xl bg-white dark:bg-surface-900">
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-xl bg-surface-100 dark:bg-surface-800 border border-border-color text-text-primary">
                 <RotateCcw size={22} />
@@ -2139,7 +2232,7 @@ export const MockTestAttempt = () => {
       {/* Exit Fullscreen Anti-Cheating Modal */}
       {showExitFullscreenModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="card max-w-md w-full p-6 space-y-5 border-neutral-500 shadow-2xl bg-surface-0 dark:bg-surface-900 animate-in zoom-in-95 duration-150">
+          <div className="card max-w-md w-full p-6 space-y-5 border-neutral-500 shadow-2xl bg-white dark:bg-surface-900 animate-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-border-color">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 rounded-xl bg-surface-100 dark:bg-surface-800 border border-border-color text-text-primary shrink-0">
@@ -2212,7 +2305,7 @@ export const MockTestAttempt = () => {
       {/* Window Switch Anti-Cheating Warning Modal */}
       {showWindowSwitchModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="card max-w-md w-full p-6 space-y-4 border-amber-500/40 dark:border-amber-500/30 shadow-2xl bg-surface-0 dark:bg-surface-900 animate-in zoom-in-95 duration-150 ring-1 ring-amber-500/20">
+          <div className="card max-w-md w-full p-6 space-y-4 border-amber-500/40 dark:border-amber-500/30 shadow-2xl bg-white dark:bg-surface-900 animate-in zoom-in-95 duration-150 ring-1 ring-amber-500/20">
             <div className="flex items-center gap-3">
               <div className="p-3 rounded-xl bg-amber-100 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-700 text-amber-600 dark:text-amber-400 shrink-0">
                 <AlertTriangle size={24} />

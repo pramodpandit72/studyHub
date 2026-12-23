@@ -178,66 +178,108 @@ export const Landing = () => {
             <p className="text-xs sm:text-sm text-text-secondary mt-1">{t('landing.howSub')}</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="flex flex-col items-center text-center">
-              <div className="w-10 h-10 rounded-full bg-emerald-700 text-white dark:bg-emerald-600 dark:text-white font-bold flex items-center justify-center text-sm mb-4">
-                1
-              </div>
-              <h3 className="text-sm font-semibold text-text-primary">{t('landing.s1Title')}</h3>
-              <p className="text-xs text-text-secondary mt-1 max-w-xs">
-                {t('landing.s1Desc')}
-              </p>
-            </div>
+          <div className="relative grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+            {/* Desktop connecting dashed workflow line */}
+            <div
+              aria-hidden="true"
+              className="hidden md:block absolute top-11 left-[18%] right-[18%] border-t-2 border-dashed border-emerald-500/45 z-0"
+            />
 
-            <div className="flex flex-col items-center text-center">
-              <div className="w-10 h-10 rounded-full bg-emerald-700 text-white dark:bg-emerald-600 dark:text-white font-bold flex items-center justify-center text-sm mb-4">
-                2
+            {[
+              { n: '1', title: t('landing.s1Title'), desc: t('landing.s1Desc') },
+              { n: '2', title: t('landing.s2Title'), desc: t('landing.s2Desc') },
+              { n: '3', title: t('landing.s3Title'), desc: t('landing.s3Desc') },
+            ].map((step) => (
+              <div
+                key={step.n}
+                className="relative z-10 card reading-surface p-6 rounded-xl border border-border-color flex flex-col items-center text-center shadow-xs hover:shadow-md hover:border-emerald-500/50 transition-all"
+              >
+                <div className="w-11 h-11 rounded-full bg-emerald-700 text-white dark:bg-emerald-600 font-bold flex items-center justify-center text-sm mb-4 ring-4 ring-emerald-100 dark:ring-emerald-950/60 shadow-xs">
+                  {step.n}
+                </div>
+                <h3 className="text-sm font-bold text-text-primary">{step.title}</h3>
+                <p className="text-xs text-text-secondary mt-1.5 max-w-xs leading-relaxed">
+                  {step.desc}
+                </p>
               </div>
-              <h3 className="text-sm font-semibold text-text-primary">{t('landing.s2Title')}</h3>
-              <p className="text-xs text-text-secondary mt-1 max-w-xs">
-                {t('landing.s2Desc')}
-              </p>
-            </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
-            <div className="flex flex-col items-center text-center">
-              <div className="w-10 h-10 rounded-full bg-emerald-700 text-white dark:bg-emerald-600 dark:text-white font-bold flex items-center justify-center text-sm mb-4">
-                3
-              </div>
-              <h3 className="text-sm font-semibold text-text-primary">{t('landing.s3Title')}</h3>
-              <p className="text-xs text-text-secondary mt-1 max-w-xs">
-                {t('landing.s3Desc')}
-              </p>
+      {/* Quick Try: Temporary Text Sharing Spotlight */}
+      <section className="pt-12 pb-2 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full">
+        <div className="rounded-2xl border border-border-color bg-white dark:bg-surface-900 p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xs">
+          <div className="text-center md:text-left max-w-xl space-y-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60">
+              No Login Required • Auto-Expires in 30m
+            </span>
+            <h2 className="text-xl sm:text-2xl font-bold text-text-primary">
+              Instant Temporary Text Sharing
+            </h2>
+            <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
+              Share class notes, links, or code snippets between devices with a simple 4-character code — stored strictly in RAM, never in a database.
+            </p>
+            <div className="pt-2">
+              <Link to="/share" className="btn btn-primary btn-sm inline-flex items-center gap-1.5">
+                <span>Open Text Share</span>
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
             </div>
+          </div>
+
+          <div className="shrink-0 w-full sm:w-64 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/30 p-5 text-center space-y-2">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-text-secondary">
+              Example Sharing Code
+            </p>
+            <p className="font-mono text-3xl font-extrabold tracking-[0.3em] text-emerald-800 dark:text-emerald-300 select-none">
+              A7K9
+            </p>
+            <p className="text-[11px] text-text-secondary">
+              Enter on any device to copy notes instantly
+            </p>
           </div>
         </div>
       </section>
 
       {/* CTA */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 text-center max-w-3xl mx-auto">
-        <h2 className="text-2xl sm:text-3xl font-bold text-text-primary">{t('landing.ctaTitle')}</h2>
-        <p className="mt-2 text-sm text-text-secondary">
-          {t('landing.ctaSub')}
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-4">
-          {isAuthenticated ? (
-            <Link to="/dashboard" className="btn btn-primary btn-md flex items-center gap-2">
-              <span>{t('landing.goToDashboard')}</span>
-              <ArrowRight size={16} />
-            </Link>
-          ) : (
-            <>
-              <Link to="/signup" className="btn btn-primary btn-md flex items-center gap-2">
-                <span>{t('landing.createAccount')}</span>
-                <ArrowRight size={16} />
+      <section className="py-14 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full">
+        <div className="rounded-2xl border border-emerald-200/80 dark:border-emerald-800/50 bg-emerald-50/70 dark:bg-emerald-950/25 p-6 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-8">
+          <div className="text-center md:text-left max-w-xl">
+            <h2 className="text-2xl sm:text-3xl font-bold text-text-primary">{t('landing.ctaTitle')}</h2>
+            <p className="mt-2 text-sm text-text-secondary leading-relaxed">
+              {t('landing.ctaSub')}
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center md:justify-start gap-3">
+              {isAuthenticated ? (
+                <Link to="/dashboard" className="btn btn-primary btn-md flex items-center gap-2">
+                  <span>{t('landing.goToDashboard')}</span>
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              ) : (
+                <>
+                  <Link to="/signup" className="btn btn-primary btn-md flex items-center gap-2">
+                    <span>{t('landing.createAccount')}</span>
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                  <Link to="/login" className="btn btn-secondary btn-md">
+                    {t('nav.login')}
+                  </Link>
+                </>
+              )}
+              <Link to="/feedback" className="btn btn-secondary btn-md">
+                {t('landing.giveFeedback')}
               </Link>
-              <Link to="/login" className="btn btn-secondary btn-md">
-                {t('nav.login')}
-              </Link>
-            </>
-          )}
-          <Link to="/feedback" className="btn btn-secondary btn-md">
-            {t('landing.giveFeedback')}
-          </Link>
+            </div>
+          </div>
+
+          <img
+            src="/illustrations/spot-cta.svg"
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            className="w-56 sm:w-64 lg:w-72 h-auto select-none shrink-0"
+          />
         </div>
       </section>
     </div>

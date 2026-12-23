@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Link, useSearchParams, useNavigate } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
@@ -17,7 +17,6 @@ import {
   Trash2,
   Share2,
   Play,
-  ArrowLeft,
 } from 'lucide-react';
 
 export const Meetings = () => {
@@ -31,7 +30,6 @@ export const Meetings = () => {
   const { user } = useAuth();
   const { t } = useLanguage();
   const { success, error } = useToast();
-  const navigate = useNavigate();
 
   const fetchMeetings = async () => {
     setLoading(true);
@@ -102,19 +100,7 @@ export const Meetings = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-6">
-      {/* Back Button */}
-      <div>
-        <button
-          onClick={() => navigate('/dashboard')}
-          className="btn btn-secondary btn-sm flex items-center gap-1.5"
-          aria-label="Back to Dashboard"
-        >
-          <ArrowLeft size={15} />
-          <span>{t('meetings.backToDashboard')}</span>
-        </button>
-      </div>
-
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8 w-full space-y-6">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-border-color">
         <div>
@@ -159,8 +145,9 @@ export const Meetings = () => {
       {loading ? (
         <PageLoader />
       ) : filteredMeetings.length === 0 ? (
-        <div className="card p-12">
+        <div className="card p-8 sm:p-10">
           <EmptyState
+            image="/illustrations/spot-meetings-empty.svg"
             icon={Calendar}
             title={`No ${activeTab} meetings found`}
             description={
@@ -187,8 +174,18 @@ export const Meetings = () => {
             return (
               <div
                 key={mtg._id}
-                className="card p-5 flex flex-col justify-between hover:border-neutral-500 transition"
+                className="card reading-surface p-0 overflow-hidden rounded-xl flex flex-col justify-between hover:border-emerald-600/60 hover:shadow-md transition-all"
               >
+                <div
+                  className={`h-1 w-full ${
+                    mtg.status === 'live'
+                      ? 'bg-emerald-500'
+                      : mtg.status === 'scheduled'
+                      ? 'bg-teal-500'
+                      : 'bg-slate-400/60'
+                  }`}
+                />
+                <div className="p-5 flex-1 flex flex-col justify-between">
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <h2 className="font-semibold text-sm text-text-primary line-clamp-1">
@@ -266,6 +263,7 @@ export const Meetings = () => {
                       <Trash2 size={15} />
                     </button>
                   )}
+                </div>
                 </div>
               </div>
             );

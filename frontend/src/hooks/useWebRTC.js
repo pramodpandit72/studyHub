@@ -39,6 +39,7 @@ export const useWebRTC = (roomId, meetingId, currentUser, callbacks = {}) => {
   const [unmuteRequest, setUnmuteRequest] = useState(null); // { hostName }
   const [participants, setParticipants] = useState([]);
   const [messages, setMessages] = useState([]);
+  const [waitingList, setWaitingList] = useState([]);
   const [activePoll, setActivePoll] = useState(null);
   const [connectionStatus, setConnectionStatus] = useState('connecting'); // connecting, connected, disconnected, error
   const [mediaError, setMediaError] = useState(null);
@@ -797,6 +798,11 @@ export const useWebRTC = (roomId, meetingId, currentUser, callbacks = {}) => {
       setMediaError(message);
     });
 
+    // Waiting Room (host receives live waiting list updates)
+    socket.on('waiting-list-updated', (users) => {
+      setWaitingList(Array.isArray(users) ? users : []);
+    });
+
     // Join room if already connected
     if (socket.connected) {
       setConnectionStatus('connected');
@@ -828,6 +834,9 @@ export const useWebRTC = (roomId, meetingId, currentUser, callbacks = {}) => {
         socketRef.current.off('offer');
         socketRef.current.off('answer');
         socketRef.current.off('ice-candidate');
+        socketRef.current.off('audio-offer');
+        socketRef.current.off('audio-answer');
+        socketRef.current.off('audio-ice-candidate');
         socketRef.current.off('participant-audio-toggle');
         socketRef.current.off('participant-video-toggle');
         socketRef.current.off('participant-left');
@@ -848,6 +857,7 @@ export const useWebRTC = (roomId, meetingId, currentUser, callbacks = {}) => {
         socketRef.current.off('meeting-ended');
         socketRef.current.off('removed-from-meeting');
         socketRef.current.off('error-message');
+        socketRef.current.off('waiting-list-updated');
       }
 
       // Cleanup local tracks
@@ -1159,17 +1169,17 @@ export const useWebRTC = (roomId, meetingId, currentUser, callbacks = {}) => {
   }, [roomId]);
 
   // Host Controls: Screen Share Permission Toggle
-  const setScreenSharePermission = useCallback((canShareScreen, targetSocketId = null) => {
+  const setScreenSharePermission = useCallback((targetSocketId = null, allowed = true) => {
     socketRef.current?.emit('set-screen-share-permission', {
       roomId,
-      canShareScreen,
       targetSocketId,
+      allowed: Boolean(allowed),
     });
   }, [roomId]);
 
   // Host Controls: Stop Participant Screen Share
   const stopParticipantScreenShare = useCallback((targetSocketId) => {
-    socketRef.current?.emit('host-stop-participant-screen-share', { roomId, targetSocketId });
+    socketRef.current?.emit('host-stop-screen-share', { roomId, targetSocketId });
   }, [roomId]);
 
   // Host Controls: Remove Participant
@@ -1177,26 +1187,43 @@ export const useWebRTC = (roomId, meetingId, currentUser, callbacks = {}) => {
     socketRef.current?.emit('remove-participant', { roomId, targetSocketId });
   }, [roomId]);
 
+  // Host Controls: Waiting Room Admission / Denial
+  const admitWaitingUser = useCallback((userId) => {
+    socketRef.current?.emit('host-admit-user', { roomId, meetingId, userId });
+  }, [roomId, meetingId]);
+
+  const denyWaitingUser = useCallback((userId) => {
+    socketRef.current?.emit('host-deny-user', { roomId, meetingId, userId });
+  }, [roomId, meetingId]);
+
   // Host Controls: End Meeting for All
   const endMeetingForAll = useCallback(() => {
-    socketRef.current?.emit('end-meeting', { roomId });
-  }, [roomId]);
+    socketRef.current?.emit('end-meeting', { roomId, meetingId });
+  }, [roomId, meetingId]);
 
   // Poll Actions
   const createPoll = useCallback((pollData) => {
     socketRef.current?.emit('create-poll', { roomId, ...pollData });
   }, [roomId]);
 
-  const votePoll = useCallback((optionIndex) => {
-    socketRef.current?.emit('vote-poll', { roomId, optionIndex });
+  const votePoll = useCallback((payload) => {
+    if (payload && typeof payload === 'object') {
+      socketRef.current?.emit('vote-poll', {
+        roomId,
+        pollId: payload.pollId,
+        optionId: payload.optionId,
+      });
+    } else {
+      socketRef.current?.emit('vote-poll', { roomId, optionId: payload });
+    }
   }, [roomId]);
 
-  const endPoll = useCallback(() => {
-    socketRef.current?.emit('end-poll', { roomId });
+  const endPoll = useCallback((pollId) => {
+    socketRef.current?.emit('end-poll', { roomId, pollId });
   }, [roomId]);
 
-  const publishPollResult = useCallback(() => {
-    socketRef.current?.emit('publish-poll-result', { roomId });
+  const publishPollResult = useCallback((pollId) => {
+    socketRef.current?.emit('publish-poll-result', { roomId, pollId });
   }, [roomId]);
 
   return {
@@ -1209,6 +1236,7 @@ export const useWebRTC = (roomId, meetingId, currentUser, callbacks = {}) => {
     peers,
     participants,
     messages,
+    waitingList,
     activePoll,
     isAudioEnabled,
     isVideoEnabled,
@@ -1231,6 +1259,8 @@ export const useWebRTC = (roomId, meetingId, currentUser, callbacks = {}) => {
     setScreenSharePermission,
     stopParticipantScreenShare,
     removeParticipant,
+    admitWaitingUser,
+    denyWaitingUser,
     endMeetingForAll,
     createPoll,
     votePoll,

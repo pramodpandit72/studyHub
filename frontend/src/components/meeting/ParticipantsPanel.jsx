@@ -16,6 +16,7 @@ export const ParticipantsPanel = ({
   isOpen,
   onClose,
   participants = [],
+  waitingList = [],
   currentUserId,
   isHost = false,
   activeScreenSharer = null,
@@ -25,6 +26,8 @@ export const ParticipantsPanel = ({
   onToggleScreenSharePermission,
   onStopParticipantScreenShare,
   onRemoveParticipant,
+  onAdmitWaitingUser,
+  onDenyWaitingUser,
 }) => {
   if (!isOpen) return null;
 
@@ -55,7 +58,7 @@ export const ParticipantsPanel = ({
               onClick={() => onToggleScreenSharePermission?.(null, !roomScreenShareAllowed)}
               className={`px-2 py-1 rounded font-semibold text-[11px] transition border ${
                 roomScreenShareAllowed
-                  ? 'bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-emerald-950 dark:border-emerald-400'
+                  ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-emerald-600 dark:text-white dark:border-emerald-500'
                   : 'bg-surface-200 text-text-secondary border-border-color hover:text-text-primary'
               }`}
               title={roomScreenShareAllowed ? 'Click to Disable for all participants' : 'Click to Allow for all participants'}
@@ -68,6 +71,39 @@ export const ParticipantsPanel = ({
 
       {/* Participants List */}
       <div className="flex-1 p-3 overflow-y-auto space-y-2">
+        {/* Host Waiting Room Queue */}
+        {isHost && waitingList.length > 0 && (
+          <div className="mb-3 p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 space-y-2">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+              Waiting Room ({waitingList.length})
+            </p>
+            {waitingList.map((w) => (
+              <div key={w.userId} className="flex items-center justify-between gap-2 bg-white dark:bg-surface-900 rounded-md px-2.5 py-2 border border-border-color">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-text-primary truncate">{w.name}</p>
+                  <p className="text-[10px] text-text-secondary capitalize">{w.role}</p>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => onAdmitWaitingUser?.(w.userId)}
+                    className="px-2 py-1 rounded text-[11px] font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition cursor-pointer"
+                  >
+                    Admit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDenyWaitingUser?.(w.userId)}
+                    className="px-2 py-1 rounded text-[11px] font-semibold bg-surface-200 hover:bg-surface-300 dark:bg-surface-700 text-text-primary transition cursor-pointer"
+                  >
+                    Deny
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
         {participants.map((p) => {
           const isMe = p.userId === currentUserId || (!p.userId && p.socketId === 'local');
           const isParticipantHost = p.role === 'host' || p.role === 'Teacher' || p.isHost;
@@ -103,7 +139,7 @@ export const ParticipantsPanel = ({
                   <div className="flex items-center gap-1.5 text-[11px] text-text-secondary mt-0.5">
                     <span className="capitalize">{p.role || 'Participant'}</span>
                     {isSharing && (
-                      <span className="px-1.5 py-0.2 bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 rounded font-bold text-[10px] flex items-center gap-1 animate-pulse">
+                      <span className="px-1.5 py-0.2 bg-emerald-700 text-white dark:bg-emerald-600 dark:text-white rounded font-bold text-[10px] flex items-center gap-1 animate-pulse">
                         <Radio size={9} /> Sharing Screen
                       </span>
                     )}
@@ -165,7 +201,7 @@ export const ParticipantsPanel = ({
                     {isSharing ? (
                       <button
                         onClick={() => onStopParticipantScreenShare?.(p.socketId)}
-                        className="p-1 rounded text-white bg-emerald-600 dark:bg-emerald-500 dark:text-emerald-950 transition"
+                        className="p-1 rounded text-white bg-emerald-700 dark:bg-emerald-600 dark:text-white transition"
                         title="Stop participant's screen share"
                         aria-label="Stop screen share"
                       >

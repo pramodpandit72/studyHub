@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { ShieldCheck } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 
 const AUTH_SLIDES = [
   {
@@ -7,11 +8,11 @@ const AUTH_SLIDES = [
     alt: 'StudyHub live online classes and interactive video learning',
   },
   {
-    src: '/login-2.png',
+    src: '/login-2.webp',
     alt: 'StudyHub collaborative study sessions and virtual classrooms',
   },
   {
-    src: '/login-3.png',
+    src: '/login-3.webp',
     alt: 'StudyHub online mock exams and automated attendance tracking',
   },
 ];
@@ -21,6 +22,7 @@ const AUTH_SLIDES = [
 const SLIDE_TRACK = [...AUTH_SLIDES, AUTH_SLIDES[0]];
 
 export const AuthSplitShell = ({ children, maxWidthClass = 'max-w-md' }) => {
+  const { t } = useLanguage();
   const [slideIndex, setSlideIndex] = useState(0);
   const [isAnimating, setIsAnimating] = useState(true);
 
@@ -73,6 +75,8 @@ export const AuthSplitShell = ({ children, maxWidthClass = 'max-w-md' }) => {
               <img
                 src={slide.src}
                 alt={slide.alt}
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                decoding="async"
                 className="w-full h-full object-cover object-center"
               />
             </div>
@@ -82,19 +86,19 @@ export const AuthSplitShell = ({ children, maxWidthClass = 'max-w-md' }) => {
         <div className="absolute inset-0 bg-gradient-to-t from-emerald-950/90 via-emerald-950/35 to-emerald-950/15 pointer-events-none" />
         <div className="relative z-10 h-full flex flex-col justify-end p-6 sm:p-8 lg:p-10 text-white pointer-events-none">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-800/85 border border-emerald-400/30 text-[11px] font-semibold mb-3 w-fit backdrop-blur-xs">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />
-            <span>Modern Meeting &amp; Learning Platform</span>
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" aria-hidden="true" />
+            <span>{t('authShell.badge')}</span>
           </div>
           <div className="flex items-end justify-between gap-4">
             <div>
               <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight leading-snug max-w-lg">
-                Meet, Teach and Learn —{' '}
+                {t('authShell.title')}{' '}
                 <span className="block text-emerald-300 italic mt-0.5">
-                  Without Confusion.
+                  {t('authShell.highlight')}
                 </span>
               </h2>
               <p className="text-xs sm:text-sm text-emerald-100/90 mt-2 max-w-md line-clamp-2">
-                Live video classes, interactive virtual rooms, proctored mock exams, and automated attendance in one place.
+                {t('authShell.subtitle')}
               </p>
             </div>
 

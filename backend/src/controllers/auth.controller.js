@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import bcrypt from 'bcryptjs';
 import User from '../models/User.js';
 import SignupVerification from '../models/SignupVerification.js';
 import emailService from '../services/email.service.js';
@@ -6,15 +7,52 @@ import { generateToken } from '../middleware/auth.middleware.js';
 import { sendSuccess, sendError } from '../utils/response.js';
 import env from '../config/env.js';
 
+const COMMON_WEAK_PASSWORDS = new Set([
+  '12345678',
+  '123456789',
+  '1234567890',
+  'password',
+  'password1',
+  'password123',
+  'qwertyui',
+  'qwerty123',
+  'abcdefgh',
+  'admin123',
+]);
+
+const isStrongEnoughPassword = (pwd) => {
+  if (typeof pwd !== 'string' || pwd.length < 8) return false;
+  if (COMMON_WEAK_PASSWORDS.has(pwd.toLowerCase())) return false;
+  if (/^(.)\1+$/.test(pwd)) return false;
+  return true;
+};
+
+const hashesEqual = (hexA, hexB) => {
+  if (typeof hexA !== 'string' || typeof hexB !== 'string') return false;
+  const bufA = Buffer.from(hexA, 'hex');
+  const bufB = Buffer.from(hexB, 'hex');
+  if (bufA.length === 0 || bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+};
+
+const canExposeDevOtp = () =>
+  env.NODE_ENV === 'test' || (env.NODE_ENV !== 'production' && env.ALLOW_DEV_OTP);
+
 /**
- * Initiate signup: Validate details, store pending registration, send 4-digit email OTP via EmailJS
+ * Initiate signup: Validate details, store pending registration with hashed password, send 6-digit email OTP via EmailJS
  * Payload: { name, email, age, role, studyOrPreparation, institution, experienceLevel, password }
  */
 export const signup = async (req, res) => {
   try {
-    const { name, email, age, role, studyOrPreparation, institution, experienceLevel, password } = req.body;
+    const { name, email, age, role, studyOrPreparation, institution, experienceLevel, password } = req.body || {};
 
-    if (!name || !email || !age || !role || !password) {
+    if (
+      typeof name !== 'string' || !name.trim() ||
+      typeof email !== 'string' || !email.trim() ||
+      age === undefined || age === null || age === '' ||
+      typeof role !== 'string' || !role.trim() ||
+      typeof password !== 'string' || !password
+    ) {
       return sendError(res, 400, 'Please fill all required fields.');
     }
 
@@ -28,8 +66,8 @@ export const signup = async (req, res) => {
       return sendError(res, 400, 'Age must be between 10 and 120.');
     }
 
-    if (password.length < 6) {
-      return sendError(res, 400, 'Password must be at least 6 characters.');
+    if (!isStrongEnoughPassword(password)) {
+      return sendError(res, 400, 'Password must be at least 8 characters and not overly common.');
     }
 
     const normalizedEmail = email.toLowerCase().trim();
@@ -44,6 +82,9 @@ export const signup = async (req, res) => {
     const otp = crypto.randomInt(100000, 1000000).toString();
     const otpHash = crypto.createHash('sha256').update(otp).digest('hex');
 
+    // Hash password immediately so plaintext passwords are NEVER persisted in MongoDB
+    const passwordHash = await bcrypt.hash(password, 12);
+
     // Remove any previous pending registration for this email
     await SignupVerification.deleteMany({ email: normalizedEmail });
 
@@ -55,17 +96,17 @@ export const signup = async (req, res) => {
         name: name.trim(),
         age: ageNum,
         role,
-        studyOrPreparation: studyOrPreparation ? studyOrPreparation.trim() : '',
-        institution: institution ? institution.trim() : '',
-        experienceLevel: experienceLevel ? experienceLevel.trim() : '',
-        password,
+        studyOrPreparation: typeof studyOrPreparation === 'string' ? studyOrPreparation.trim() : '',
+        institution: typeof institution === 'string' ? institution.trim() : '',
+        experienceLevel: typeof experienceLevel === 'string' ? experienceLevel.trim() : '',
+        password: passwordHash,
       },
       expiresAt: new Date(Date.now() + 10 * 60 * 1000),
       attempts: 0,
       lastResendAt: new Date(),
     });
 
-    // Send 4-digit OTP to user's email via EmailJS
+    // Send 6-digit OTP to user's email via EmailJS
     await emailService.sendSignupOtpEmail({
       toEmail: normalizedEmail,
       toName: name.trim(),
@@ -73,13 +114,13 @@ export const signup = async (req, res) => {
     });
 
     const responseData = { sent: true, email: normalizedEmail };
-    if (process.env.NODE_ENV !== 'production') {
+    if (canExposeDevOtp()) {
       responseData.devOtp = otp;
     }
 
     return sendSuccess(res, 200, 'Verification OTP sent to your email. Please verify to complete account creation.', responseData);
   } catch (error) {
-    console.error('Signup initiate error:', error);
+    console.error('Signup initiate error:', error.message);
     return sendError(res, 500, 'Registration initiation failed. Please try again.');
   }
 };
@@ -92,7 +133,7 @@ export const resendSignupOtp = async (req, res) => {
   try {
     const { email } = req.body;
 
-    if (!email) {
+    if (typeof email !== 'string' || !email.trim()) {
       return sendError(res, 400, 'Email is required.');
     }
 
@@ -125,7 +166,7 @@ export const resendSignupOtp = async (req, res) => {
     });
 
     const responseData = { sent: true, email: normalizedEmail };
-    if (process.env.NODE_ENV !== 'production') {
+    if (canExposeDevOtp()) {
       responseData.devOtp = otp;
     }
 
@@ -144,7 +185,7 @@ export const verifySignupOtp = async (req, res) => {
   try {
     const { email, otp } = req.body;
 
-    if (!email || !otp) {
+    if (typeof email !== 'string' || !email.trim() || typeof otp !== 'string' || !otp.trim()) {
       return sendError(res, 400, 'Email and OTP are required.');
     }
 
@@ -166,7 +207,7 @@ export const verifySignupOtp = async (req, res) => {
     }
 
     const candidateHash = crypto.createHash('sha256').update(otp.trim()).digest('hex');
-    if (candidateHash !== record.otpHash) {
+    if (!hashesEqual(candidateHash, record.otpHash)) {
       record.attempts += 1;
       await record.save();
       return sendError(res, 400, 'Invalid verification OTP. Please check your email and try again.');
@@ -212,9 +253,9 @@ export const verifySignupOtp = async (req, res) => {
  */
 export const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
 
-    if (!email || !password) {
+    if (typeof email !== 'string' || !email.trim() || typeof password !== 'string' || !password) {
       return sendError(res, 400, 'Email and password are required.');
     }
 
@@ -248,9 +289,9 @@ export const login = async (req, res) => {
  */
 export const forgotPassword = async (req, res) => {
   try {
-    const { email } = req.body;
+    const { email } = req.body || {};
 
-    if (!email) {
+    if (typeof email !== 'string' || !email.trim()) {
       return sendError(res, 400, 'Please enter your email address.');
     }
 
@@ -262,8 +303,10 @@ export const forgotPassword = async (req, res) => {
     const normalizedEmail = email.toLowerCase().trim();
     const user = await User.findOne({ email: normalizedEmail });
 
+    // Uniform response prevents account enumeration
+    const genericMsg = 'If an account exists with this email address, a password reset code has been sent.';
     if (!user) {
-      return sendError(res, 404, 'No account found with this email address.');
+      return sendSuccess(res, 200, genericMsg, { sent: true, email: normalizedEmail });
     }
 
     // Generate secure 6-digit numeric reset code
@@ -286,11 +329,11 @@ export const forgotPassword = async (req, res) => {
     });
 
     const responseData = { sent: true, email: user.email };
-    if (process.env.NODE_ENV !== 'production') {
+    if (canExposeDevOtp()) {
       responseData.devCode = resetCode;
     }
 
-    return sendSuccess(res, 200, 'A password reset code has been sent to your email address.', responseData);
+    return sendSuccess(res, 200, genericMsg, responseData);
   } catch (error) {
     console.error('Forgot password error:', error);
     return sendError(res, 500, 'Failed to process password reset request. Please try again.');
@@ -305,7 +348,7 @@ export const verifyResetCode = async (req, res) => {
   try {
     const { email, code } = req.body;
 
-    if (!email || !code) {
+    if (typeof email !== 'string' || !email.trim() || typeof code !== 'string' || !code.trim()) {
       return sendError(res, 400, 'Email and reset code are required.');
     }
 
@@ -335,7 +378,7 @@ export const verifyResetCode = async (req, res) => {
     }
 
     const candidateHash = crypto.createHash('sha256').update(code.trim()).digest('hex');
-    if (candidateHash !== user.resetPasswordToken) {
+    if (!hashesEqual(candidateHash, user.resetPasswordToken)) {
       user.resetPasswordAttempts += 1;
       await user.save();
       return sendError(res, 400, 'Invalid reset code. Please check your email and try again.');
@@ -356,12 +399,16 @@ export const resetPassword = async (req, res) => {
   try {
     const { email, code, newPassword } = req.body;
 
-    if (!email || !code || !newPassword) {
+    if (
+      typeof email !== 'string' || !email.trim() ||
+      typeof code !== 'string' || !code.trim() ||
+      typeof newPassword !== 'string' || !newPassword
+    ) {
       return sendError(res, 400, 'Email, reset code, and new password are required.');
     }
 
-    if (newPassword.length < 6) {
-      return sendError(res, 400, 'Password must be at least 6 characters.');
+    if (!isStrongEnoughPassword(newPassword)) {
+      return sendError(res, 400, 'Password must be at least 8 characters and not overly common.');
     }
 
     const normalizedEmail = email.toLowerCase().trim();
@@ -382,8 +429,15 @@ export const resetPassword = async (req, res) => {
       return sendError(res, 400, 'The reset code has expired. Please request a new one.');
     }
 
+    if (user.resetPasswordAttempts >= 5) {
+      user.resetPasswordToken = undefined;
+      user.resetPasswordExpires = undefined;
+      await user.save();
+      return sendError(res, 429, 'Too many incorrect attempts. Please request a new reset code.');
+    }
+
     const candidateHash = crypto.createHash('sha256').update(code.trim()).digest('hex');
-    if (candidateHash !== user.resetPasswordToken) {
+    if (!hashesEqual(candidateHash, user.resetPasswordToken)) {
       user.resetPasswordAttempts += 1;
       await user.save();
       return sendError(res, 400, 'Invalid reset code. Please check your email and try again.');

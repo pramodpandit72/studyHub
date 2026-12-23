@@ -766,7 +766,7 @@ export const MockTestAttempt = () => {
                 className={`btn btn-sm flex items-center justify-center gap-1.5 font-semibold text-xs shadow-sm ${
                   isFullscreen
                     ? 'btn-secondary text-text-primary'
-                    : 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 border-emerald-600 dark:border-emerald-400 hover:opacity-90'
+                    : 'bg-emerald-700 text-white dark:bg-emerald-600 dark:text-white border-emerald-600 dark:border-emerald-400 hover:opacity-90'
                 }`}
               >
                 {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
@@ -1580,7 +1580,7 @@ export const MockTestAttempt = () => {
             className={`btn btn-sm flex items-center gap-1.5 touch-manipulation text-xs font-semibold ${
               isFullscreen
                 ? 'btn-secondary text-text-primary'
-                : 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 border-emerald-600 dark:border-emerald-400 shadow-sm ring-1 ring-emerald-400/30'
+                : 'bg-emerald-700 text-white dark:bg-emerald-600 dark:text-white border-emerald-600 dark:border-emerald-400 shadow-sm ring-1 ring-emerald-400/30'
             }`}
             title={isFullscreen ? 'Exit Fullscreen Mode' : 'Enable Fullscreen Mode'}
           >
@@ -1655,7 +1655,7 @@ export const MockTestAttempt = () => {
                     onClick={() => toggleMarkForReview(currentIndex)}
                     className={`btn btn-sm text-xs flex items-center gap-1.5 touch-manipulation transition ${
                       isCurrentMarked
-                        ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 font-bold border-emerald-600 dark:border-emerald-400'
+                        ? 'bg-emerald-700 text-white dark:bg-emerald-600 dark:text-white font-bold border-emerald-600 dark:border-emerald-400'
                         : 'btn-secondary text-text-secondary hover:text-text-primary'
                     }`}
                     title="Toggle Mark for Review"
@@ -1908,7 +1908,7 @@ export const MockTestAttempt = () => {
           onClick={() => toggleMarkForReview(currentIndex)}
           className={`btn btn-sm min-h-[42px] px-3 touch-manipulation flex items-center gap-1.5 text-xs ${
             isCurrentMarked
-              ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 font-bold border-emerald-600 dark:border-emerald-400'
+              ? 'bg-emerald-700 text-white dark:bg-emerald-600 dark:text-white font-bold border-emerald-600 dark:border-emerald-400'
               : 'btn-secondary text-text-secondary'
           }`}
         >

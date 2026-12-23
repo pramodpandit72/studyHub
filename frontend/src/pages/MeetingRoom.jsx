@@ -23,6 +23,7 @@ import {
   MonitorUp,
   MonitorOff,
   Radio,
+  X,
 } from 'lucide-react';
 
 export const MeetingRoom = () => {
@@ -31,7 +32,8 @@ export const MeetingRoom = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { success, error } = useToast();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, readingMode, readingTheme } = useTheme();
+  const activeDisplayTheme = readingMode ? readingTheme : theme;
 
   const [meeting, setMeeting] = useState(location.state?.meeting || null);
   const [loading, setLoading] = useState(!meeting);
@@ -76,7 +78,7 @@ export const MeetingRoom = () => {
     remoteScreenShareFrame,
     participants,
     messages,
-
+    waitingList,
     activePoll,
     isAudioEnabled,
     isVideoEnabled,
@@ -98,6 +100,8 @@ export const MeetingRoom = () => {
     setScreenSharePermission,
     stopParticipantScreenShare,
     removeParticipant,
+    admitWaitingUser,
+    denyWaitingUser,
     endMeetingForAll,
     createPoll,
     votePoll,
@@ -242,11 +246,23 @@ export const MeetingRoom = () => {
           <button
             onClick={toggleTheme}
             className="btn btn-secondary btn-sm text-xs flex items-center gap-1.5"
-            title={`Switch to ${theme === 'light' ? 'Dark' : 'Light'} Mode`}
+            title={
+              readingMode
+                ? `Switch to ${readingTheme === 'light' ? 'Dark' : 'Light'} Reading Mode`
+                : `Switch to ${theme === 'light' ? 'Dark' : 'Light'} Mode`
+            }
             aria-label="Toggle theme"
           >
-            {theme === 'light' ? <Moon size={14} /> : <Sun size={14} />}
-            <span className="hidden sm:inline">{theme === 'light' ? 'Dark Mode' : 'Light Mode'}</span>
+            {activeDisplayTheme === 'light' ? <Moon size={14} /> : <Sun size={14} />}
+            <span className="hidden sm:inline">
+              {readingMode
+                ? activeDisplayTheme === 'light'
+                  ? 'Dark Reading'
+                  : 'Light Reading'
+                : activeDisplayTheme === 'light'
+                ? 'Dark Mode'
+                : 'Light Mode'}
+            </span>
           </button>
 
           <button
@@ -294,7 +310,7 @@ export const MeetingRoom = () => {
         {unmuteRequest && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
             <div className="bg-surface dark:bg-surface border border-border-color rounded-2xl p-6 max-w-sm w-full shadow-2xl text-center space-y-4">
-              <div className="w-12 h-12 rounded-full bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 flex items-center justify-center mx-auto shadow-md">
+              <div className="w-12 h-12 rounded-full bg-emerald-700 text-white dark:bg-emerald-600 dark:text-white flex items-center justify-center mx-auto shadow-md">
                 <Mic size={24} />
               </div>
               <div>
@@ -529,6 +545,7 @@ export const MeetingRoom = () => {
             },
             ...participants.filter((p) => p.userId !== user?._id),
           ]}
+          waitingList={waitingList}
           currentUserId={user?._id}
           isHost={isHost}
           activeScreenSharer={activeScreenShare}
@@ -538,6 +555,8 @@ export const MeetingRoom = () => {
           onToggleScreenSharePermission={setScreenSharePermission}
           onStopParticipantScreenShare={stopParticipantScreenShare}
           onRemoveParticipant={removeParticipant}
+          onAdmitWaitingUser={admitWaitingUser}
+          onDenyWaitingUser={denyWaitingUser}
         />
 
         <PollPanel

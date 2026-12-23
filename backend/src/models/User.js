@@ -79,8 +79,14 @@ const userSchema = new mongoose.Schema({
   timestamps: true,
 });
 
+const BCRYPT_HASH_REGEX = /^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/;
+
 userSchema.pre('save', async function (next) {
   if (!this.isModified('password')) return next();
+  // Avoid double-hashing when a verified pending signup record already carries a bcrypt digest.
+  if (typeof this.password === 'string' && BCRYPT_HASH_REGEX.test(this.password)) {
+    return next();
+  }
   const salt = await bcrypt.genSalt(12);
   this.password = await bcrypt.hash(this.password, salt);
   next();

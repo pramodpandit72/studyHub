@@ -92,6 +92,17 @@ export const Signup = () => {
     return () => clearInterval(timer);
   }, [currentStep, expirySeconds]);
 
+  // Lock background page scroll when OTP verification modal is open
+  useEffect(() => {
+    if (currentStep === 4) {
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.body.style.overflow = prevOverflow;
+      };
+    }
+  }, [currentStep]);
+
   // Mask email as user requested (e.g. we*****@gmail.com)
   const maskEmail = (emailStr) => {
     if (!emailStr) return '';
@@ -331,89 +342,88 @@ export const Signup = () => {
       />
       <div>
         {/* Step Navigation Bar: Back Button */}
-        {currentStep < 4 && (
-          <div className="mb-4">
-            {currentStep === 1 ? (
-              <Link
-                to="/login"
-                className="btn btn-secondary btn-sm inline-flex items-center gap-1.5"
-              >
-                <ArrowLeft size={15} />
-                <span>← Back to Login</span>
-              </Link>
-            ) : (
-              <button
-                onClick={() => {
-                  setErrorMsg('');
-                  setCurrentStep((prev) => Math.max(1, prev - 1));
-                }}
-                className="btn btn-secondary btn-sm inline-flex items-center gap-1.5"
-              >
-                <ArrowLeft size={15} />
-                <span>← Back to Step {currentStep - 1}</span>
-              </button>
-            )}
-          </div>
-        )}
-
-        <div className="card p-8 bg-surface-50 dark:bg-surface-800 shadow-md border border-border-color">
-          {/* Header for Steps 1-3 */}
-          {currentStep < 4 && (
-            <>
-              <div className="text-center mb-6">
-                <h1 className="text-2xl font-bold tracking-tight text-text-primary">
-                  Create Your StudyHub Account
-                </h1>
-                <p className="mt-1 text-xs text-text-secondary">
-                  Step {currentStep} of 4 — {
-                    currentStep === 1 ? 'Personal Details' :
-                    currentStep === 2 ? 'Role & Education' :
-                    'Set Password'
-                  }
-                </p>
-              </div>
-
-              {/* Progress Indicator */}
-              <div className="flex items-center justify-between mb-8 max-w-xs mx-auto">
-                {[1, 2, 3, 4].map((stepNumber, index) => (
-                  <div key={stepNumber} className="flex items-center">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (stepNumber < currentStep) {
-                          setErrorMsg('');
-                          setCurrentStep(stepNumber);
-                        }
-                      }}
-                      disabled={stepNumber > currentStep}
-                      className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition border ${
-                        currentStep === stepNumber
-                          ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 border-emerald-600 dark:border-emerald-400 shadow-xs'
-                          : currentStep > stepNumber
-                          ? 'bg-emerald-700 text-white dark:bg-emerald-400 dark:text-emerald-950 border-emerald-700 dark:border-emerald-400 cursor-pointer'
-                          : 'bg-surface-200 dark:bg-surface-700 text-text-tertiary border-transparent'
-                      }`}
-                      title={`Go to step ${stepNumber}`}
-                    >
-                      {currentStep > stepNumber ? '✓' : stepNumber}
-                    </button>
-                    {index < 3 && (
-                      <div
-                        className={`h-0.5 w-10 sm:w-14 mx-1 transition ${
-                          currentStep > stepNumber
-                            ? 'bg-emerald-600 dark:bg-emerald-400'
-                            : 'bg-surface-200 dark:bg-surface-700'
-                        }`}
-                      />
-                    )}
-                  </div>
-                ))}
-              </div>
-            </>
+        <div className="mb-4" aria-hidden={currentStep === 4}>
+          {currentStep === 1 ? (
+            <Link
+              to="/login"
+              className="btn btn-secondary btn-sm inline-flex items-center gap-1.5"
+            >
+              <ArrowLeft size={15} />
+              <span>← Back to Login</span>
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setErrorMsg('');
+                setCurrentStep((prev) => Math.max(1, prev - 1));
+              }}
+              className="btn btn-secondary btn-sm inline-flex items-center gap-1.5"
+            >
+              <ArrowLeft size={15} />
+              <span>← Back to Step {currentStep - 1}</span>
+            </button>
           )}
+        </div>
 
-          {/* Error Notice */}
-          {errorMsg && (
+        <div
+          className="card p-8 bg-surface-50 dark:bg-surface-800 shadow-md border border-border-color"
+          aria-hidden={currentStep === 4}
+        >
+          {/* Header for Steps 1-4 (remains visible behind blur during Step 4 modal) */}
+          <div className="text-center mb-6">
+            <h1 className="text-2xl font-bold tracking-tight text-text-primary">
+              Create Your StudyHub Account
+            </h1>
+            <p className="mt-1 text-xs text-text-secondary">
+              Step {currentStep} of 4 — {
+                currentStep === 1 ? 'Personal Details' :
+                currentStep === 2 ? 'Role & Education' :
+                currentStep === 3 ? 'Set Password' :
+                'Verify Email'
+              }
+            </p>
+          </div>
+
+          {/* Progress Indicator */}
+          <div className="flex items-center justify-between mb-8 max-w-xs mx-auto">
+            {[1, 2, 3, 4].map((stepNumber, index) => (
+              <div key={stepNumber} className="flex items-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (stepNumber < currentStep) {
+                      setErrorMsg('');
+                      setCurrentStep(stepNumber);
+                    }
+                  }}
+                  disabled={stepNumber > currentStep}
+                  className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition border ${
+                    currentStep === stepNumber
+                      ? 'bg-emerald-700 text-white dark:bg-emerald-600 dark:text-white border-emerald-600 dark:border-emerald-400 shadow-xs'
+                      : currentStep > stepNumber
+                      ? 'bg-emerald-800 text-white dark:bg-emerald-500 dark:text-white border-emerald-800 dark:border-emerald-400 cursor-pointer'
+                      : 'bg-surface-200 dark:bg-surface-700 text-text-tertiary border-transparent'
+                  }`}
+                  title={`Go to step ${stepNumber}`}
+                >
+                  {currentStep > stepNumber ? '✓' : stepNumber}
+                </button>
+                {index < 3 && (
+                  <div
+                    className={`h-0.5 w-10 sm:w-14 mx-1 transition ${
+                      currentStep > stepNumber
+                        ? 'bg-emerald-600 dark:bg-emerald-400'
+                        : 'bg-surface-200 dark:bg-surface-700'
+                    }`}
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* Error Notice (Steps 1-3 inline; Step 4 renders inside the modal) */}
+          {errorMsg && currentStep < 4 && (
             <div className="mb-4 error-box">
               <span className="font-bold">[!]</span>
               <span>{errorMsg}</span>
@@ -613,8 +623,8 @@ export const Signup = () => {
             </form>
           )}
 
-          {/* STEP 3: Password & Account Setup */}
-          {currentStep === 3 && (
+          {/* STEP 3: Password & Account Setup (kept softly visible behind Step 4 blur modal) */}
+          {currentStep >= 3 && (
             <form onSubmit={handleNext} className="space-y-4">
               <div>
                 <label className="label" htmlFor="password">
@@ -709,151 +719,167 @@ export const Signup = () => {
             </form>
           )}
 
-          {/* STEP 4: Email 6-Digit Code Verification (Matching Screenshot, Neutral Aesthetic) */}
-          {currentStep === 4 && (
-            <div className="pt-2">
-              {/* Floating Top Checkmark Badge */}
-              <div className="w-14 h-14 rounded-full border border-border-color bg-surface-100 dark:bg-surface-800 text-text-primary flex items-center justify-center shadow-xs mx-auto -mt-3 mb-4">
-                <Check size={26} strokeWidth={2.5} className="text-text-primary" />
+          {/* Footer Navigation */}
+          <div className="mt-6 pt-5 border-t border-border-color text-center text-xs text-text-secondary">
+            Already have an account?{' '}
+            <Link to="/login" className="font-semibold underline text-text-primary">
+              Log in here
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* STEP 4: Centered Email 6-Digit Verification Modal with Blurred Background */}
+      {currentStep === 4 && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-md overflow-y-auto"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="verify-email-title"
+        >
+          <div className="relative w-full max-w-sm card p-5 sm:p-6 bg-surface dark:bg-surface-900 shadow-2xl border border-border-color rounded-2xl my-auto">
+            {/* Top Checkmark Badge */}
+            <div className="w-11 h-11 rounded-full border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shadow-xs mx-auto mb-3">
+              <Check size={20} strokeWidth={2.5} />
+            </div>
+
+            {/* Title & Subtitle */}
+            <h2
+              id="verify-email-title"
+              className="text-xl font-bold tracking-tight text-text-primary text-center"
+            >
+              Verify Your Email
+            </h2>
+            <p className="mt-1 text-xs text-text-secondary text-center">
+              Enter the 6-digit verification code sent to
+            </p>
+
+            {/* Email Pill Badge */}
+            <div className="flex items-center justify-center mt-2.5 mb-3">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-border-color bg-surface-100 dark:bg-surface-800/80 text-text-primary text-[11px] font-medium shadow-2xs">
+                <Mail size={12} className="text-text-secondary" />
+                <span className="font-mono">{maskEmail(formData.email)}</span>
               </div>
+            </div>
 
-              {/* Title & Subtitle */}
-              <h2 className="text-2xl font-bold tracking-tight text-text-primary text-center">
-                Verify Your Email
-              </h2>
-              <p className="mt-1 text-xs text-text-secondary text-center">
-                Enter the 6-digit verification code sent to
-              </p>
+            {/* Expiry Countdown */}
+            <p className="text-[11px] text-text-secondary text-center mb-4 font-medium">
+              Code expires in:{' '}
+              <span className="font-mono font-bold text-text-primary">
+                {formatTimer(expirySeconds)}
+              </span>
+            </p>
 
-              {/* Email Pill Badge */}
-              <div className="flex items-center justify-center mt-3 mb-4">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-border-color bg-surface-100 dark:bg-surface-800/80 text-text-primary text-xs font-medium shadow-2xs">
-                  <Mail size={13} className="text-text-secondary" />
-                  <span className="font-mono">{maskEmail(formData.email)}</span>
-                </div>
+            {/* Error Notice inside modal */}
+            {errorMsg && (
+              <div className="mb-3 error-box" role="alert">
+                <span className="font-bold">[!]</span>
+                <span>{errorMsg}</span>
               </div>
+            )}
 
-              {/* Expiry Countdown */}
-              <p className="text-xs text-text-secondary text-center mb-6 font-medium">
-                Code expires in:{' '}
-                <span className="font-mono font-bold text-text-primary">
-                  {formatTimer(expirySeconds)}
-                </span>
-              </p>
-
-              {/* Dev Mode OTP auto-fill bar if present */}
-              {devOtpCode && (
-                <div className="mb-5 p-2 rounded-lg border border-border-color bg-surface-100 dark:bg-surface-800 text-text-primary text-xs flex items-center justify-between">
-                  <span>Dev Mode Code: <strong className="font-mono">{devOtpCode}</strong></span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const chars = devOtpCode.split('').slice(0, 6);
-                      setOtpDigits(chars);
-                    }}
-                    className="font-bold underline hover:opacity-80"
-                  >
-                    Auto-Fill
-                  </button>
-                </div>
-              )}
-
-              {/* Form with 6 Individual Digit Inputs */}
-              <form onSubmit={handleVerifyOtp} className="space-y-6">
-                <div
-                  className="flex justify-center items-center gap-2 sm:gap-3"
-                  onPaste={handleDigitPaste}
-                >
-                  {otpDigits.map((digit, idx) => (
-                    <input
-                      key={idx}
-                      ref={(el) => (digitInputRefs.current[idx] = el)}
-                      type="text"
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      maxLength={1}
-                      value={digit}
-                      onChange={(e) => handleDigitChange(idx, e.target.value)}
-                      onKeyDown={(e) => handleDigitKeyDown(idx, e)}
-                      className="w-11 h-14 sm:w-12 sm:h-14 text-center font-mono text-2xl font-bold rounded-2xl border border-border-color bg-surface-100 dark:bg-surface-900 text-text-primary focus:border-text-primary focus:ring-1 focus:ring-text-primary focus:outline-none transition-all shadow-xs"
-                      autoFocus={idx === 0}
-                    />
-                  ))}
-                </div>
-
-                {/* Verify Email Button */}
-                <button
-                  type="submit"
-                  disabled={loading || otpDigits.join('').length !== 6}
-                  className="btn btn-primary w-full py-3.5 text-sm font-semibold flex items-center justify-center gap-2 rounded-xl transition-all shadow-xs"
-                >
-                  {loading ? (
-                    <ButtonLoader />
-                  ) : (
-                    <>
-                      <span>Verify Email</span>
-                      <ArrowRight size={16} />
-                    </>
-                  )}
-                </button>
-              </form>
-
-              {/* Resend Section */}
-              <div className="text-center mt-6 space-y-1">
-                <p className="text-xs text-text-secondary">
-                  Didn't receive the verification code?
-                </p>
-                {countdown > 0 ? (
-                  <p className="text-xs text-text-tertiary flex items-center justify-center gap-1.5 font-medium pt-1">
-                    <RotateCw size={13} className="text-text-tertiary" />
-                    <span>
-                      Resend code in <strong className="text-text-primary font-mono">{countdown}s</strong>
-                    </span>
-                  </p>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleResendOtp}
-                    disabled={loading}
-                    className="text-xs font-semibold text-text-primary hover:underline inline-flex items-center gap-1.5 pt-1"
-                  >
-                    <RotateCw size={13} />
-                    <span>Resend code</span>
-                  </button>
-                )}
-              </div>
-
-              {/* Subtle Divider */}
-              <hr className="border-border-color my-6" />
-
-              {/* Want to use a different email */}
-              <p className="text-xs text-text-secondary text-center">
-                Want to use a different email?{' '}
+            {/* Dev Mode OTP auto-fill bar if present */}
+            {devOtpCode && (
+              <div className="mb-4 p-2 rounded-lg border border-border-color bg-surface-100 dark:bg-surface-800 text-text-primary text-[11px] flex items-center justify-between">
+                <span>Dev Mode Code: <strong className="font-mono">{devOtpCode}</strong></span>
                 <button
                   type="button"
                   onClick={() => {
-                    setErrorMsg('');
-                    setCurrentStep(1);
+                    const chars = devOtpCode.split('').slice(0, 6);
+                    setOtpDigits(chars);
                   }}
-                  className="font-semibold text-text-primary underline hover:opacity-80"
+                  className="font-bold text-emerald-700 dark:text-emerald-400 underline hover:opacity-80 cursor-pointer"
                 >
-                  Sign up again
+                  Auto-Fill
                 </button>
-              </p>
-            </div>
-          )}
+              </div>
+            )}
 
-          {/* Footer Navigation for Steps 1-3 */}
-          {currentStep < 4 && (
-            <div className="mt-6 pt-5 border-t border-border-color text-center text-xs text-text-secondary">
-              Already have an account?{' '}
-              <Link to="/login" className="font-semibold underline text-text-primary">
-                Log in here
-              </Link>
+            {/* Form with 6 Individual Digit Inputs */}
+            <form onSubmit={handleVerifyOtp} className="space-y-4">
+              <div
+                className="flex justify-center items-center gap-1.5 sm:gap-2"
+                onPaste={handleDigitPaste}
+              >
+                {otpDigits.map((digit, idx) => (
+                  <input
+                    key={idx}
+                    ref={(el) => (digitInputRefs.current[idx] = el)}
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={1}
+                    value={digit}
+                    onChange={(e) => handleDigitChange(idx, e.target.value)}
+                    onKeyDown={(e) => handleDigitKeyDown(idx, e)}
+                    className="w-10 h-11 sm:w-10 sm:h-12 text-center font-mono text-lg font-bold rounded-xl border border-border-color bg-surface-100 dark:bg-surface-800 text-text-primary focus:border-emerald-600 dark:focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/25 focus:outline-none transition-all shadow-xs"
+                    autoFocus={idx === 0}
+                  />
+                ))}
+              </div>
+
+              {/* Verify Email Button */}
+              <button
+                type="submit"
+                disabled={loading || otpDigits.join('').length !== 6}
+                className="btn btn-primary w-full py-2 text-xs font-semibold flex items-center justify-center gap-1.5 rounded-lg transition-all shadow-xs"
+              >
+                {loading ? (
+                  <ButtonLoader />
+                ) : (
+                  <>
+                    <span>Verify Email</span>
+                    <ArrowRight size={14} />
+                  </>
+                )}
+              </button>
+            </form>
+
+            {/* Resend Section */}
+            <div className="text-center mt-4 space-y-0.5">
+              <p className="text-[11px] text-text-secondary">
+                Didn't receive the verification code?
+              </p>
+              {countdown > 0 ? (
+                <p className="text-[11px] text-text-tertiary flex items-center justify-center gap-1 font-medium pt-0.5">
+                  <RotateCw size={12} className="text-text-tertiary" />
+                  <span>
+                    Resend code in <strong className="text-text-primary font-mono">{countdown}s</strong>
+                  </span>
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleResendOtp}
+                  disabled={loading}
+                  className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 pt-0.5 cursor-pointer"
+                >
+                  <RotateCw size={12} />
+                  <span>Resend code</span>
+                </button>
+              )}
             </div>
-          )}
+
+            {/* Subtle Divider */}
+            <hr className="border-border-color my-4" />
+
+            {/* Want to use a different email */}
+            <p className="text-[11px] text-text-secondary text-center">
+              Want to use a different email?{' '}
+              <button
+                type="button"
+                onClick={() => {
+                  setErrorMsg('');
+                  setCurrentStep(1);
+                }}
+                className="font-semibold text-text-primary underline hover:opacity-80 cursor-pointer"
+              >
+                Sign up again
+              </button>
+            </p>
+          </div>
         </div>
-      </div>
+      )}
     </AuthSplitShell>
   );
 };

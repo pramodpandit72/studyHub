@@ -4,6 +4,7 @@ import { attendanceApi, meetingApi } from '../services/meeting.api';
 import { EmptyState } from '../components/common/EmptyState';
 import { PageLoader } from '../components/common/Loader';
 import { useToast } from '../context/ToastContext';
+import { useLanguage } from '../context/LanguageContext';
 import {
   ClipboardList,
   Search,
@@ -16,6 +17,7 @@ export const Attendance = () => {
   const navigate = useNavigate();
 
   const { error } = useToast();
+  const { t } = useLanguage();
 
   const [meetings, setMeetings] = useState([]);
   const [selectedMeetingId, setSelectedMeetingId] = useState(meetingIdParam || '');
@@ -101,8 +103,8 @@ export const Attendance = () => {
           className="btn btn-secondary btn-sm flex items-center gap-1.5"
           aria-label="Back to Meetings"
         >
-          <ArrowLeft size={15} />
-          <span>← Back to Meetings</span>
+          <ArrowLeft size={15} aria-hidden="true" />
+          <span>{t('attendance.backToMeetings')}</span>
         </button>
       </div>
 
@@ -110,10 +112,10 @@ export const Attendance = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-border-color">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-text-primary">
-            Attendance Records
+            {t('attendance.title')}
           </h1>
           <p className="text-xs sm:text-sm text-text-secondary mt-1">
-            See who joined your meetings, their join times, and duration.
+            {t('attendance.subtitle')}
           </p>
         </div>
 
@@ -124,21 +126,21 @@ export const Attendance = () => {
               onClick={() => setActiveTab('host')}
               className={`px-3 py-1.5 text-xs font-semibold rounded-md transition ${
                 activeTab === 'host'
-                  ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 shadow-xs'
+                  ? 'bg-emerald-700 text-white dark:bg-emerald-600 dark:text-white shadow-xs'
                   : 'text-text-secondary hover:text-text-primary'
               }`}
             >
-              Host Session View
+              {t('attendance.hostView')}
             </button>
             <button
               onClick={() => setActiveTab('my')}
               className={`px-3 py-1.5 text-xs font-semibold rounded-md transition ${
                 activeTab === 'my'
-                  ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 shadow-xs'
+                  ? 'bg-emerald-700 text-white dark:bg-emerald-600 dark:text-white shadow-xs'
                   : 'text-text-secondary hover:text-text-primary'
               }`}
             >
-              My Attendance History
+              {t('attendance.myHistory')}
             </button>
           </div>
         </div>
@@ -153,7 +155,7 @@ export const Attendance = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3 w-full sm:w-auto">
               <label htmlFor="meetingSelect" className="text-xs font-semibold text-text-primary shrink-0">
-                Select Meeting:
+                {t('attendance.selectMeeting')}
               </label>
               <select
                 id="meetingSelect"
@@ -173,7 +175,7 @@ export const Attendance = () => {
               <Search size={15} className="absolute left-3 top-2.5 text-text-tertiary" />
               <input
                 type="text"
-                placeholder="Search participant name..."
+                placeholder={t('attendance.searchPlaceholder')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="input-field pl-9 text-xs"
@@ -185,19 +187,19 @@ export const Attendance = () => {
           {summary && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div className="card p-4 border border-border-color">
-                <span className="text-xs text-text-secondary">Total Logged</span>
+                <span className="text-xs text-text-secondary">{t('attendance.totalLogged')}</span>
                 <p className="text-xl font-bold text-text-primary mt-1">{summary.total}</p>
               </div>
               <div className="card p-4 border border-border-color">
-                <span className="text-xs text-text-secondary">Present</span>
+                <span className="text-xs text-text-secondary">{t('attendance.present')}</span>
                 <p className="text-xl font-bold text-text-primary mt-1">{summary.present}</p>
               </div>
               <div className="card p-4 border border-border-color">
-                <span className="text-xs text-text-secondary">Late / Left Early</span>
+                <span className="text-xs text-text-secondary">{t('attendance.lateLeftEarly')}</span>
                 <p className="text-xl font-bold text-text-primary mt-1">{summary.late + summary.leftEarly}</p>
               </div>
               <div className="card p-4 border border-border-color">
-                <span className="text-xs text-text-secondary">Avg Duration</span>
+                <span className="text-xs text-text-secondary">{t('attendance.avgDuration')}</span>
                 <p className="text-xl font-bold text-text-primary mt-1">
                   {summary.averageDuration} mins
                 </p>

@@ -27,7 +27,8 @@ export const createFeedback = async (req, res) => {
 
     return sendSuccess(res, 201, 'Thank you for your feedback.', feedback);
   } catch (error) {
-    return sendError(res, 500, 'Failed to submit feedback. Please try again.', error.message);
+    console.error('Create feedback error:', error);
+    return sendError(res, 500, 'Failed to submit feedback. Please try again.');
   }
 };
 
@@ -43,6 +44,7 @@ export const getMyFeedback = async (req, res) => {
 
     return sendSuccess(res, 200, 'Feedback retrieved successfully.', feedbacks);
   } catch (error) {
-    return sendError(res, 500, 'Failed to retrieve feedback.', error.message);
+    console.error('Get feedback error:', error);
+    return sendError(res, 500, 'Failed to retrieve feedback.');
   }
 };

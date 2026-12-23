@@ -14,12 +14,13 @@ import {
   resumeTestSession,
 } from '../controllers/mockTest.controller.js';
 import { protect } from '../middleware/auth.middleware.js';
+import { writeLimiter } from '../middleware/rateLimit.middleware.js';
 
 const router = Router();
 
 // Test discovery & management
 router.get('/', protect, getMockTests);
-router.post('/', protect, createMockTest);
+router.post('/', protect, writeLimiter, createMockTest);
 router.get('/my-attempts', protect, getMyAttempts);
 router.get('/attempt/:attemptId', protect, getAttemptResult);
 router.get('/:id', protect, getMockTestById);

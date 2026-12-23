@@ -1,4 +1,6 @@
 import Meeting from '../models/Meeting.js';
+import Attendance from '../models/Attendance.js';
+import mongoose from 'mongoose';
 import meetingService from '../services/meeting.service.js';
 import attendanceService from '../services/attendance.service.js';
 import { sendSuccess, sendError } from '../utils/response.js';
@@ -64,7 +66,9 @@ export const createMeeting = async (req, res) => {
 
 export const getMeetings = async (req, res) => {
   try {
-    const { status, page = 1, limit = 20 } = req.query;
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 20));
+    const { status } = req.query;
     const skip = (page - 1) * limit;
 
     const query = {
@@ -100,14 +104,29 @@ export const getMeetingById = async (req, res) => {
   try {
     const meeting = await Meeting.findById(req.params.id)
       .populate('host', 'name email role')
-      .populate('participants.user', 'name role');
+      .populate('participants.user', 'name role')
+      .populate('waitingList.user', 'name role');
 
     if (!meeting) {
       return sendError(res, 404, 'Meeting not found.');
     }
 
+    const isHost = meeting.isHost(req.user._id);
+    const isParticipant = meeting.isParticipant(req.user._id);
+    const isWaiting = meeting.waitingList?.some((w) => {
+      const wId = w.user?._id || w.user;
+      return wId && wId.toString() === req.user._id.toString();
+    });
+
+    if (!isHost && !isParticipant && !isWaiting) {
+      return sendError(res, 403, 'You do not have permission to view this meeting.');
+    }
+
     return sendSuccess(res, 200, 'Meeting fetched.', { meeting });
   } catch (error) {
+    if (error.name === 'CastError') {
+      return sendError(res, 400, 'Invalid meeting ID format.');
+    }
     return sendError(res, 500, 'Failed to fetch meeting.');
   }
 };
@@ -115,6 +134,7 @@ export const getMeetingById = async (req, res) => {
 export const getMeetingByCode = async (req, res) => {
   try {
     const meeting = await Meeting.findOne({ meetingCode: req.params.code.toUpperCase() })
+      .select('title description meetingCode meetingType startTime endTime status maxParticipants waitingRoom host')
       .populate('host', 'name role');
 
     if (!meeting) {
@@ -123,6 +143,9 @@ export const getMeetingByCode = async (req, res) => {
 
     return sendSuccess(res, 200, 'Meeting fetched.', { meeting });
   } catch (error) {
+    if (error.name === 'CastError') {
+      return sendError(res, 400, 'Invalid meeting ID format.');
+    }
     return sendError(res, 500, 'Failed to fetch meeting.');
   }
 };
@@ -189,10 +212,14 @@ export const deleteMeeting = async (req, res) => {
       return sendError(res, 400, 'Cannot delete a live meeting. End it first.');
     }
 
+    await Attendance.deleteMany({ meeting: meeting._id });
     await Meeting.findByIdAndDelete(req.params.id);
 
     return sendSuccess(res, 200, 'Meeting deleted successfully.');
   } catch (error) {
+    if (error.name === 'CastError') {
+      return sendError(res, 400, 'Invalid meeting ID format.');
+    }
     return sendError(res, 500, 'Failed to delete meeting.');
   }
 };
@@ -365,7 +392,8 @@ export const getUpcoming = async (req, res) => {
 
 export const getHistory = async (req, res) => {
   try {
-    const { page = 1, limit = 20 } = req.query;
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 20));
     const skip = (page - 1) * limit;
 
     const query = {
@@ -399,13 +427,21 @@ export const admitParticipant = async (req, res) => {
     if (!meeting) return sendError(res, 404, 'Meeting not found.');
     if (!meeting.isHost(req.user._id)) return sendError(res, 403, 'Only the host can admit participants.');
 
-    const { userId } = req.body;
-    const waitingIdx = meeting.waitingList.findIndex(w => w.user.toString() === userId);
+    const { userId } = req.body || {};
+    if (typeof userId !== 'string' || !mongoose.Types.ObjectId.isValid(userId)) {
+      return sendError(res, 400, 'A valid userId is required.');
+    }
+    const waitingIdx = meeting.waitingList.findIndex(w => {
+      const wId = w.user?._id || w.user;
+      return wId && wId.toString() === userId;
+    });
 
     if (waitingIdx === -1) return sendError(res, 404, 'User not in waiting room.');
 
     meeting.waitingList.splice(waitingIdx, 1);
-    meeting.participants.push({ user: userId, role: 'participant' });
+    if (!meeting.isParticipant(userId)) {
+      meeting.participants.push({ user: userId, role: 'participant' });
+    }
     await meeting.save();
 
     return sendSuccess(res, 200, 'Participant admitted.');
@@ -421,13 +457,19 @@ export const removeParticipant = async (req, res) => {
     if (!meeting) return sendError(res, 404, 'Meeting not found.');
     if (!meeting.isHost(req.user._id)) return sendError(res, 403, 'Only the host can remove participants.');
 
-    const { userId } = req.body;
+    const { userId } = req.body || {};
+    if (typeof userId !== 'string' || !mongoose.Types.ObjectId.isValid(userId)) {
+      return sendError(res, 400, 'A valid userId is required.');
+    }
 
     if (userId === req.user._id.toString()) {
       return sendError(res, 400, 'You cannot remove yourself. Use end meeting instead.');
     }
 
-    meeting.participants = meeting.participants.filter(p => p.user.toString() !== userId);
+    meeting.participants = meeting.participants.filter((p) => {
+      const pId = p.user?._id || p.user;
+      return pId && pId.toString() !== userId;
+    });
     await meeting.save();
 
     return sendSuccess(res, 200, 'Participant removed.');

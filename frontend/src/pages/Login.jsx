@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
 import { authApi } from '../services/auth.api';
 import { ButtonLoader } from '../components/common/Loader';
@@ -17,6 +18,7 @@ export const Login = () => {
   const isSubmittingRef = useRef(false);
 
   const { login, isAuthenticated, user } = useAuth();
+  const { t } = useLanguage();
   const { success, error } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -105,7 +107,7 @@ export const Login = () => {
           className="btn btn-secondary btn-sm inline-flex items-center gap-1.5"
         >
           <ArrowLeft size={15} />
-          <span>← Back to Home</span>
+          <span>{t('login.backToHome')}</span>
         </Link>
       </div>
 
@@ -113,10 +115,10 @@ export const Login = () => {
       <div className="card p-8 bg-surface-50 dark:bg-surface-800 shadow-md border border-border-color">
           <div className="text-center mb-6">
             <h1 className="text-2xl font-bold tracking-tight text-text-primary">
-              Log In to StudyHub
+              {t('login.title')}
             </h1>
             <p className="mt-1 text-xs text-text-secondary">
-              Enter your email and password to access your account
+              {t('login.subtitle')}
             </p>
           </div>
 
@@ -131,7 +133,7 @@ export const Login = () => {
             {/* Email Field */}
             <div>
               <label className="label" htmlFor="email">
-                Email Address
+                {t('login.emailLabel')}
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-tertiary">
@@ -140,7 +142,7 @@ export const Login = () => {
                 <input
                   id="email"
                   type="email"
-                  placeholder="Enter email"
+                  placeholder={t('login.emailPlaceholder')}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="input-field pl-10 text-sm"
@@ -156,13 +158,13 @@ export const Login = () => {
             <div>
               <div className="flex items-center justify-between">
                 <label className="label mb-0" htmlFor="password">
-                  Password
+                  {t('login.passwordLabel')}
                 </label>
                 <Link
                   to="/forgot-password"
                   className="text-xs font-semibold underline text-text-secondary hover:text-text-primary transition"
                 >
-                  Forgot Password?
+                  {t('login.forgotPassword')}
                 </Link>
               </div>
               <div className="relative mt-1">
@@ -172,7 +174,7 @@ export const Login = () => {
                 <input
                   id="password"
                   type={showPassword ? 'text' : 'password'}
-                  placeholder="Password"
+                  placeholder={t('login.passwordPlaceholder')}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="input-field pl-10 pr-10 text-sm"
@@ -202,11 +204,11 @@ export const Login = () => {
               {loading ? (
                 <>
                   <ButtonLoader />
-                  <span>Logging in...</span>
+                  <span>{t('login.loggingIn')}</span>
                 </>
               ) : (
                 <>
-                  <span>Login</span>
+                  <span>{t('login.loginBtn')}</span>
                   <ArrowRight size={16} />
                 </>
               )}
@@ -215,9 +217,9 @@ export const Login = () => {
 
           {/* Bottom link */}
           <div className="mt-6 pt-5 border-t border-border-color text-center text-xs text-text-secondary">
-            Don't have an account yet?{' '}
+            {t('login.noAccount')}{' '}
             <Link to="/signup" className="font-semibold underline text-text-primary">
-              Create an account
+              {t('login.createAccount')}
             </Link>
           </div>
       </div>

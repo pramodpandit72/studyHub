@@ -184,7 +184,7 @@ export const PollPanel = ({
                 <span
                   className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
                     activePoll.isActive
-                      ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950'
+                      ? 'bg-emerald-700 text-white dark:bg-emerald-600 dark:text-white'
                       : 'bg-surface-200 text-text-secondary dark:bg-surface-800'
                   }`}
                 >

@@ -6,10 +6,11 @@ import {
   admitParticipant, removeParticipant,
 } from '../controllers/meeting.controller.js';
 import { protect } from '../middleware/auth.middleware.js';
+import { writeLimiter } from '../middleware/rateLimit.middleware.js';
 
 const router = Router();
 
-router.post('/', protect, createMeeting);
+router.post('/', protect, writeLimiter, createMeeting);
 router.get('/', protect, getMeetings);
 router.get('/upcoming', protect, getUpcoming);
 router.get('/history', protect, getHistory);

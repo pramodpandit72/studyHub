@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { meetingApi } from '../services/meeting.api';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { EmptyState } from '../components/common/EmptyState';
@@ -19,6 +20,7 @@ import { useToast } from '../context/ToastContext';
 
 export const Dashboard = () => {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const { success } = useToast();
   const navigate = useNavigate();
 
@@ -90,10 +92,10 @@ export const Dashboard = () => {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-border-color">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-text-primary">
-            Welcome back, {user?.name}
+            {t('dashboard.welcome')}, {user?.name}
           </h1>
           <p className="text-xs sm:text-sm text-text-secondary mt-1">
-            {user?.role} • {user?.institution || 'StudyHub Classroom'}
+            {user?.role} • {user?.institution || t('dashboard.classroom')}
           </p>
         </div>
 
@@ -102,14 +104,14 @@ export const Dashboard = () => {
           <form onSubmit={handleJoinByCode} className="flex items-center gap-2">
             <input
               type="text"
-              placeholder="Meeting Code (e.g. 8F31KD)"
+              placeholder={t('dashboard.codePlaceholder')}
               value={joinCodeInput}
               onChange={(e) => setJoinCodeInput(e.target.value.toUpperCase())}
               maxLength={6}
               className="input-field text-xs sm:text-sm uppercase tracking-wider font-mono h-9 w-40 sm:w-48"
             />
             <button type="submit" className="btn btn-primary btn-sm h-9">
-              Join Meeting
+              {t('dashboard.joinMeeting')}
             </button>
           </form>
         </div>
@@ -125,10 +127,10 @@ export const Dashboard = () => {
             </div>
             <div>
               <h2 className="text-sm font-semibold text-text-primary">
-                Schedule Meeting
+                {t('dashboard.scheduleTitle')}
               </h2>
               <p className="text-xs text-text-secondary mt-1 leading-relaxed">
-                Schedule a meeting for a future date and time, or start an instant meeting.
+                {t('dashboard.scheduleDesc')}
               </p>
             </div>
           </div>
@@ -137,7 +139,7 @@ export const Dashboard = () => {
               to="/meetings/create?type=scheduled"
               className="btn btn-secondary btn-sm w-full justify-center"
             >
-              Schedule Meeting
+              {t('dashboard.scheduleBtn')}
             </Link>
           </div>
         </div>
@@ -150,10 +152,10 @@ export const Dashboard = () => {
             </div>
             <div>
               <h2 className="text-sm font-semibold text-text-primary">
-                Mock Test
+                {t('dashboard.mockTestTitle')}
               </h2>
               <p className="text-xs text-text-secondary mt-1 leading-relaxed">
-                Attempt practice tests for government exams and other competitive examinations, and review your score.
+                {t('dashboard.mockTestDesc')}
               </p>
             </div>
           </div>
@@ -162,7 +164,7 @@ export const Dashboard = () => {
               to="/mock-tests"
               className="btn btn-secondary btn-sm w-full justify-center"
             >
-              Take Mock Test
+              {t('dashboard.mockTestBtn')}
             </Link>
           </div>
         </div>
@@ -175,10 +177,10 @@ export const Dashboard = () => {
             </div>
             <div>
               <h2 className="text-sm font-semibold text-text-primary">
-                Attendance
+                {t('dashboard.attendanceTitle')}
               </h2>
               <p className="text-xs text-text-secondary mt-1 leading-relaxed">
-                Track automated meeting attendance, view participant join logs, and download records.
+                {t('dashboard.attendanceDesc')}
               </p>
             </div>
           </div>
@@ -187,7 +189,7 @@ export const Dashboard = () => {
               to="/attendance"
               className="btn btn-secondary btn-sm w-full justify-center"
             >
-              View Attendance
+              {t('dashboard.attendanceBtn')}
             </Link>
           </div>
         </div>
@@ -200,13 +202,13 @@ export const Dashboard = () => {
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-base font-semibold text-text-primary flex items-center gap-2">
               <Clock size={16} className="text-text-primary" />
-              Upcoming & Live Meetings
+              {t('dashboard.upcomingTitle')}
             </h2>
             <Link
               to="/meetings"
               className="text-xs font-semibold text-text-primary hover:underline flex items-center gap-1"
             >
-              <span>View all</span>
+              <span>{t('dashboard.viewAll')}</span>
               <ArrowRight size={12} />
             </Link>
           </div>
@@ -215,11 +217,11 @@ export const Dashboard = () => {
             <div className="card p-6">
               <EmptyState
                 icon={Calendar}
-                title="No meetings scheduled"
-                description="You don't have any upcoming meetings right now."
+                title={t('dashboard.noUpcomingTitle')}
+                description={t('dashboard.noUpcomingDesc')}
                 action={
                   <Link to="/meetings/create" className="btn btn-primary btn-sm">
-                    Create Meeting
+                    {t('dashboard.createMeeting')}
                   </Link>
                 }
               />
@@ -239,7 +241,7 @@ export const Dashboard = () => {
                       <StatusBadge status={mtg.status} />
                     </div>
                     <p className="text-xs text-text-secondary">
-                      {formatDate(mtg.startTime)} at {formatTime(mtg.startTime)} • Host: {mtg.host?.name || 'You'}
+                      {formatDate(mtg.startTime)} at {formatTime(mtg.startTime)} • {t('dashboard.host')}: {mtg.host?.name || t('dashboard.you')}
                     </p>
                     <div className="flex items-center gap-2 pt-1">
                       <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-surface-100 dark:bg-surface-700 text-text-primary font-bold border border-border-color">
@@ -265,7 +267,7 @@ export const Dashboard = () => {
                       to={`/join/${mtg.meetingCode}`}
                       className="btn btn-primary btn-sm w-full sm:w-auto justify-center"
                     >
-                      {mtg.status === 'live' ? 'Join Now' : 'Start / Join'}
+                      {mtg.status === 'live' ? t('dashboard.joinNow') : t('dashboard.startJoin')}
                     </Link>
                   </div>
                 </div>
@@ -279,13 +281,13 @@ export const Dashboard = () => {
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-base font-semibold text-text-primary flex items-center gap-2">
               <Calendar size={16} className="text-text-secondary" />
-              Completed Meetings
+              {t('dashboard.completedTitle')}
             </h2>
             <Link
               to="/meetings?tab=completed"
               className="text-xs font-semibold text-text-primary hover:underline flex items-center gap-1"
             >
-              <span>View all</span>
+              <span>{t('dashboard.viewAll')}</span>
               <ArrowRight size={12} />
             </Link>
           </div>
@@ -294,8 +296,8 @@ export const Dashboard = () => {
             <div className="card p-6">
               <EmptyState
                 icon={Video}
-                title="No completed meetings yet"
-                description="When your meetings finish, they will show up here."
+                title={t('dashboard.noCompletedTitle')}
+                description={t('dashboard.noCompletedDesc')}
               />
             </div>
           ) : (
@@ -313,7 +315,7 @@ export const Dashboard = () => {
                       <StatusBadge status={mtg.status} />
                     </div>
                     <p className="text-xs text-text-secondary">
-                      Held on {formatDate(mtg.startTime)} • Host: {mtg.host?.name || 'You'}
+                      {t('dashboard.heldOn')} {formatDate(mtg.startTime)} • {t('dashboard.host')}: {mtg.host?.name || t('dashboard.you')}
                     </p>
                   </div>
 
@@ -322,7 +324,7 @@ export const Dashboard = () => {
                       to={`/attendance?meetingId=${mtg._id}`}
                       className="btn btn-secondary btn-sm text-xs"
                     >
-                      View Attendance
+                      {t('dashboard.attendanceBtn')}
                     </Link>
                   </div>
                 </div>

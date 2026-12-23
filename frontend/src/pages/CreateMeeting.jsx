@@ -23,12 +23,16 @@ export const CreateMeeting = () => {
   const [loading, setLoading] = useState(false);
   const [meetingType, setMeetingType] = useState(initialType);
 
-  // Form State
+  // Form State (use local timezone date and time to avoid UTC midnight drift)
+  const getLocalDateStr = (d) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const defaultStart = new Date(Date.now() + 15 * 60 * 1000);
+
   const [formData, setFormData] = useState({
     title: '',
     description: '',
-    startDate: new Date().toISOString().split('T')[0],
-    startTime: new Date(Date.now() + 15 * 60 * 1000).toTimeString().substring(0, 5),
+    startDate: getLocalDateStr(defaultStart),
+    startTime: defaultStart.toTimeString().substring(0, 5),
     maxParticipants: 50,
     waitingRoom: false,
     canShareScreen: true,
@@ -98,8 +102,8 @@ export const CreateMeeting = () => {
           className="btn btn-secondary btn-sm flex items-center gap-1.5"
           aria-label="Back"
         >
-          <ArrowLeft size={15} />
-          <span>← Back</span>
+          <ArrowLeft size={15} aria-hidden="true" />
+          <span>Back</span>
         </button>
       </div>
 
@@ -119,7 +123,7 @@ export const CreateMeeting = () => {
               onClick={() => setMeetingType('instant')}
               className={`flex-1 py-1.5 px-3 rounded-md text-xs font-semibold transition ${
                 meetingType === 'instant'
-                  ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 shadow-xs'
+                  ? 'bg-emerald-700 text-white dark:bg-emerald-600 dark:text-white shadow-xs'
                   : 'text-text-secondary hover:text-text-primary'
               }`}
             >
@@ -130,7 +134,7 @@ export const CreateMeeting = () => {
               onClick={() => setMeetingType('scheduled')}
               className={`flex-1 py-1.5 px-3 rounded-md text-xs font-semibold transition ${
                 meetingType === 'scheduled'
-                  ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 shadow-xs'
+                  ? 'bg-emerald-700 text-white dark:bg-emerald-600 dark:text-white shadow-xs'
                   : 'text-text-secondary hover:text-text-primary'
               }`}
             >

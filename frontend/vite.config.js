@@ -7,6 +7,17 @@ export default defineConfig({
   resolve: {
     preserveSymlinks: true,
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+          'vendor-socket': ['socket.io-client'],
+          'vendor-http': ['axios'],
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     fs: {

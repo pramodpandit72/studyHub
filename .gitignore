@@ -45,3 +45,12 @@ about.md
 artitecture.md
 project_work_flow.md
 short_explaination.md
+
+# Local QA audit & fix reports (not needed on GitHub)
+QA_Testing_Report/
+QA_Fix_Report/
+
+# Temp & coverage artifacts
+coverage/
+*.tmp
+~$*

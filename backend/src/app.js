@@ -12,6 +12,7 @@ import meetingRoutes from './routes/meeting.routes.js';
 import attendanceRoutes from './routes/attendance.routes.js';
 import feedbackRoutes from './routes/feedback.routes.js';
 import mockTestRoutes from './routes/mockTest.routes.js';
+import textShareRoutes from './routes/textShare.routes.js';
 
 const app = express();
 
@@ -49,7 +50,7 @@ app.use(cors({
     if (isAllowedOrigin(origin)) {
       return callback(null, true);
     }
-    return callback(null, true);
+    return callback(null, false);
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
@@ -57,9 +58,32 @@ app.use(cors({
 }));
 
 app.use(compression());
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '200kb' }));
+app.use(express.urlencoded({ extended: true, limit: '200kb' }));
 app.use(cookieParser());
+
+// Defense-in-depth NoSQL operator sanitization ($ and . prefixed/dotted keys)
+const sanitizeObject = (obj) => {
+  if (!obj || typeof obj !== 'object') return;
+  if (Array.isArray(obj)) {
+    obj.forEach(sanitizeObject);
+    return;
+  }
+  for (const key of Object.keys(obj)) {
+    if (key.startsWith('$') || key.includes('.')) {
+      delete obj[key];
+    } else {
+      sanitizeObject(obj[key]);
+    }
+  }
+};
+app.use((req, res, next) => {
+  sanitizeObject(req.body);
+  sanitizeObject(req.query);
+  sanitizeObject(req.params);
+  next();
+});
+
 app.use(generalLimiter);
 
 app.get('/', (req, res) => {
@@ -89,6 +113,7 @@ app.use('/api/meetings', meetingRoutes);
 app.use('/api/attendance', attendanceRoutes);
 app.use('/api/feedback', feedbackRoutes);
 app.use('/api/mock-tests', mockTestRoutes);
+app.use('/api/share', textShareRoutes);
 
 
 app.use(notFound);

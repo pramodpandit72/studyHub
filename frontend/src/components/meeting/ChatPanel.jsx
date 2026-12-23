@@ -9,12 +9,20 @@ const formatFileSize = (bytes) => {
   return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
 };
 
+const ALLOWED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/gif']);
+const ALLOWED_DOC_TYPES = new Set([
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+]);
+const ALLOWED_EXT_REGEX = /\.(png|jpe?g|webp|gif|pdf|docx?)$/i;
+
 const getFileTypeInfo = (file) => {
   if (!file) return { category: 'file', label: 'FILE' };
   const type = (file.type || '').toLowerCase();
   const name = (file.name || '').toLowerCase();
 
-  if (type.startsWith('image/') || /\.(png|jpe?g|webp|gif|svg)$/i.test(name)) {
+  if (ALLOWED_IMAGE_TYPES.has(type) || /\.(png|jpe?g|webp|gif)$/i.test(name)) {
     return { category: 'image', label: 'IMG' };
   }
   if (type === 'application/pdf' || name.endsWith('.pdf')) {
@@ -55,10 +63,23 @@ export const ChatPanel = ({ isOpen, onClose, messages = [], onSendMessage, curre
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Max 10MB limit to keep WebRTC / socket payload responsive
-    const MAX_SIZE = 10 * 1024 * 1024;
+    const fileType = (file.type || '').toLowerCase();
+    const isAllowedType =
+      (ALLOWED_IMAGE_TYPES.has(fileType) || ALLOWED_DOC_TYPES.has(fileType)) &&
+      ALLOWED_EXT_REGEX.test(file.name || '') &&
+      !/\.svgz?$|\.html?$/i.test(file.name || '');
+
+    if (!isAllowedType) {
+      setFileError('Only PNG, JPG, WebP, GIF, PDF, DOC, and DOCX files are allowed.');
+      setTimeout(() => setFileError(''), 4000);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+
+    // Max 5MB limit to match server validation and keep Socket.IO RAM healthy
+    const MAX_SIZE = 5 * 1024 * 1024;
     if (file.size > MAX_SIZE) {
-      setFileError('File size exceeds the 10 MB limit');
+      setFileError('File size exceeds the 5 MB limit');
       setTimeout(() => setFileError(''), 4000);
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;
@@ -142,7 +163,7 @@ export const ChatPanel = ({ isOpen, onClose, messages = [], onSendMessage, curre
             </p>
           </div>
         ) : (
-          messages.map((msg) => {
+          messages.map((msg, idx) => {
             const isMe = msg.sender?._id === currentUserId;
             const rawText = typeof msg.message === 'string'
               ? msg.message
@@ -152,7 +173,7 @@ export const ChatPanel = ({ isOpen, onClose, messages = [], onSendMessage, curre
 
             return (
               <div
-                key={msg.id || Math.random()}
+                key={msg.id || `${msg.timestamp || 'msg'}-${msg.sender?._id || idx}`}
                 className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}
               >
                 <div className="flex items-center gap-1.5 text-[11px] text-text-tertiary mb-1 px-1">
@@ -167,7 +188,7 @@ export const ChatPanel = ({ isOpen, onClose, messages = [], onSendMessage, curre
                     attachedFile ? 'w-full sm:w-auto min-w-[210px]' : ''
                   } ${
                     isMe
-                      ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 border-emerald-600 dark:border-emerald-400 rounded-tr-xs shadow-xs'
+                      ? 'bg-emerald-700 text-white dark:bg-emerald-600 dark:text-white border-emerald-600 dark:border-emerald-400 rounded-tr-xs shadow-xs'
                       : 'bg-surface text-text-primary dark:bg-surface-800 dark:text-text-primary border-border-color rounded-tl-xs shadow-xs'
                   }`}
                 >
@@ -206,7 +227,7 @@ export const ChatPanel = ({ isOpen, onClose, messages = [], onSendMessage, curre
                         <div
                           className={`flex items-center justify-between gap-2.5 p-2 rounded-lg border transition ${
                             isMe
-                              ? 'bg-emerald-700 text-white dark:bg-emerald-600 dark:text-emerald-950 border-emerald-600 dark:border-emerald-500'
+                              ? 'bg-emerald-800 text-white dark:bg-emerald-700 dark:text-white border-emerald-700 dark:border-emerald-600'
                               : 'bg-surface-100 dark:bg-surface-900/60 text-text-primary border-border-color'
                           }`}
                         >
@@ -239,7 +260,7 @@ export const ChatPanel = ({ isOpen, onClose, messages = [], onSendMessage, curre
                             download={attachedFile.name}
                             className={`p-1.5 rounded-md shrink-0 transition ${
                               isMe
-                                ? 'hover:bg-white/20 text-white dark:hover:bg-emerald-950/20 dark:text-emerald-950'
+                                ? 'hover:bg-white/20 text-white dark:hover:bg-white/20 dark:text-white'
                                 : 'hover:bg-surface-200 dark:hover:bg-surface-800 text-text-secondary hover:text-text-primary'
                             }`}
                             title={`Download ${attachedFile.name}`}
@@ -329,7 +350,7 @@ export const ChatPanel = ({ isOpen, onClose, messages = [], onSendMessage, curre
             type="file"
             ref={fileInputRef}
             onChange={handleFileChange}
-            accept="image/*,.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            accept="image/png,image/jpeg,image/webp,image/gif,.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             className="hidden"
             id="chat-file-upload-input"
           />
@@ -359,7 +380,7 @@ export const ChatPanel = ({ isOpen, onClose, messages = [], onSendMessage, curre
           <button
             type="submit"
             disabled={(!text.trim() && !selectedFile) || isReadingFile}
-            className="p-2 bg-emerald-600 hover:bg-emerald-700 text-white dark:bg-emerald-500 dark:hover:bg-emerald-400 dark:text-emerald-950 rounded-lg disabled:opacity-40 transition shrink-0"
+            className="p-2 bg-emerald-700 hover:bg-emerald-800 text-white dark:bg-emerald-600 dark:hover:bg-emerald-500 dark:text-white rounded-lg disabled:opacity-40 transition shrink-0"
             aria-label="Send message"
           >
             <Send size={15} />

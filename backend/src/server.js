@@ -32,12 +32,12 @@ const io = new Server(httpServer, {
       ) {
         return callback(null, true);
       }
-      return callback(null, true);
+      return callback(null, false);
     },
     methods: ['GET', 'POST'],
     credentials: true,
   },
-  maxHttpBufferSize: 2e7,
+  maxHttpBufferSize: 8e6,
   pingTimeout: 60000,
   pingInterval: 25000,
 });

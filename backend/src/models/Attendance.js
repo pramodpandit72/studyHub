@@ -38,7 +38,7 @@ attendanceSchema.index({ meeting: 1, user: 1 });
 
 attendanceSchema.pre('save', function (next) {
   if (this.leftAt && this.joinedAt) {
-    this.duration = Math.round((this.leftAt - this.joinedAt) / 1000 / 60);
+    this.duration = Math.max(1, Math.round((this.leftAt - this.joinedAt) / 1000 / 60));
   }
   next();
 });

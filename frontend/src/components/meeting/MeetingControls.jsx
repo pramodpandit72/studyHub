@@ -90,7 +90,7 @@ export const MeetingControls = ({
           onClick={onToggleScreenShare}
           className={`p-3 rounded-full transition shadow-xs border ${
             isScreenSharing
-              ? 'bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-emerald-950 dark:border-emerald-400'
+              ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-emerald-600 dark:text-white dark:border-emerald-500'
               : !canShareScreen
               ? 'bg-surface-100 text-text-tertiary border-border-color opacity-60 cursor-not-allowed dark:bg-surface-900 dark:text-text-tertiary'
               : 'bg-surface-200 hover:bg-surface-300 text-text-primary border-border-color dark:bg-surface-800 dark:hover:bg-surface-700 dark:text-text-primary dark:border-border-color'
@@ -115,7 +115,7 @@ export const MeetingControls = ({
           onClick={onToggleParticipants}
           className={`relative p-3 rounded-full transition border ${
             isParticipantsOpen
-              ? 'bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-emerald-950 dark:border-emerald-400'
+              ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-emerald-600 dark:text-white dark:border-emerald-500'
               : 'bg-surface-200 hover:bg-surface-300 text-text-primary border-border-color dark:bg-surface-800 dark:hover:bg-surface-700 dark:text-text-primary dark:border-border-color'
           }`}
           title="Participants"
@@ -123,7 +123,7 @@ export const MeetingControls = ({
         >
           <Users size={20} />
           {participantCount > 0 && (
-            <span className="absolute -top-1 -right-1 px-1.5 py-0.2 text-[10px] font-bold bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 rounded-full border border-border-color">
+            <span className="absolute -top-1 -right-1 px-1.5 py-0.2 text-[10px] font-bold bg-emerald-700 text-white dark:bg-emerald-600 dark:text-white rounded-full border border-border-color">
               {participantCount}
             </span>
           )}
@@ -134,7 +134,7 @@ export const MeetingControls = ({
           onClick={onToggleChat}
           className={`relative p-3 rounded-full transition border ${
             isChatOpen
-              ? 'bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-emerald-950 dark:border-emerald-400'
+              ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-emerald-600 dark:text-white dark:border-emerald-500'
               : 'bg-surface-200 hover:bg-surface-300 text-text-primary border-border-color dark:bg-surface-800 dark:hover:bg-surface-700 dark:text-text-primary dark:border-border-color'
           }`}
           title="Meeting Chat"
@@ -151,7 +151,7 @@ export const MeetingControls = ({
           onClick={onTogglePoll}
           className={`relative p-3 rounded-full transition border ${
             isPollOpen
-              ? 'bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-emerald-950 dark:border-emerald-400'
+              ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-emerald-600 dark:text-white dark:border-emerald-500'
               : 'bg-surface-200 hover:bg-surface-300 text-text-primary border-border-color dark:bg-surface-800 dark:hover:bg-surface-700 dark:text-text-primary dark:border-border-color'
           }`}
           title="Meeting Polls"

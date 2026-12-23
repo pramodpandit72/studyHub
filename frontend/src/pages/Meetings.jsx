@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
 import { meetingApi } from '../services/meeting.api';
 import { StatusBadge } from '../components/common/StatusBadge';
@@ -28,6 +29,7 @@ export const Meetings = () => {
   const [copiedCode, setCopiedCode] = useState(null);
 
   const { user } = useAuth();
+  const { t } = useLanguage();
   const { success, error } = useToast();
   const navigate = useNavigate();
 
@@ -109,7 +111,7 @@ export const Meetings = () => {
           aria-label="Back to Dashboard"
         >
           <ArrowLeft size={15} />
-          <span>← Back to Dashboard</span>
+          <span>{t('meetings.backToDashboard')}</span>
         </button>
       </div>
 
@@ -117,17 +119,17 @@ export const Meetings = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-border-color">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-text-primary">
-            My Meetings
+            {t('meetings.title')}
           </h1>
           <p className="text-xs sm:text-sm text-text-secondary mt-1">
-            View scheduled meetings, live rooms, and completed attendance records.
+            {t('meetings.subtitle')}
           </p>
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
           <Link to="/meetings/create" className="btn btn-primary btn-sm flex items-center gap-1.5">
             <PlusCircle size={16} />
-            <span>Create Meeting</span>
+            <span>{t('meetings.createMeeting')}</span>
           </Link>
         </div>
       </div>
@@ -135,9 +137,9 @@ export const Meetings = () => {
       {/* Tabs */}
       <div className="flex border-b border-border-color gap-4">
         {[
-          { id: 'upcoming', label: 'Upcoming' },
-          { id: 'live', label: 'Live Now' },
-          { id: 'completed', label: 'Completed' },
+          { id: 'upcoming', label: t('meetings.upcoming') },
+          { id: 'live', label: t('meetings.liveNow') },
+          { id: 'completed', label: t('meetings.completed') },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -221,12 +223,12 @@ export const Meetings = () => {
                         {copiedCode === mtg.meetingCode ? (
                           <>
                             <Check size={12} />
-                            <span>Copied</span>
+                            <span>{t('meetings.copied')}</span>
                           </>
                         ) : (
                           <>
                             <Share2 size={12} />
-                            <span>Share Link</span>
+                            <span>{t('meetings.shareLink')}</span>
                           </>
                         )}
                       </button>
@@ -242,14 +244,14 @@ export const Meetings = () => {
                         className="btn btn-primary btn-sm flex items-center gap-1.5"
                       >
                         <Play size={13} />
-                        <span>{mtg.status === 'live' ? 'Join Now' : 'Join'}</span>
+                        <span>{mtg.status === 'live' ? t('meetings.joinNow') : t('meetings.join')}</span>
                       </Link>
                     ) : (
                       <Link
                         to={`/attendance?meetingId=${mtg._id}`}
                         className="btn btn-secondary btn-sm text-xs"
                       >
-                        View Attendance
+                        {t('meetings.viewAttendance')}
                       </Link>
                     )}
                   </div>

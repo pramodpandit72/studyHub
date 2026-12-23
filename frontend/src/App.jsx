@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { LanguageProvider } from './context/LanguageContext';
 import { ToastProvider } from './context/ToastContext';
 import { AppLayout } from './components/layout/AppLayout';
 import { ProtectedRoute } from './routes/ProtectedRoute';
@@ -24,13 +25,15 @@ const CreateMockTest = lazy(() => import('./pages/CreateMockTest').then((m) => (
 const MockTestAttempt = lazy(() => import('./pages/MockTestAttempt').then((m) => ({ default: m.MockTestAttempt })));
 const Profile = lazy(() => import('./pages/Profile').then((m) => ({ default: m.Profile })));
 const Feedback = lazy(() => import('./pages/Feedback').then((m) => ({ default: m.Feedback })));
+const TextShare = lazy(() => import('./pages/TextShare').then((m) => ({ default: m.TextShare })));
 const NotFound = lazy(() => import('./pages/NotFound').then((m) => ({ default: m.NotFound })));
 
 export default function App() {
   return (
     <ThemeProvider>
-      <ToastProvider>
-        <AuthProvider>
+      <LanguageProvider>
+        <ToastProvider>
+          <AuthProvider>
           <BrowserRouter>
             <Suspense fallback={<PageLoader />}>
               <Routes>
@@ -147,6 +150,7 @@ export default function App() {
                     }
                   />
                   <Route path="/feedback" element={<Feedback />} />
+                  <Route path="/share" element={<TextShare />} />
 
                   {/* 404 Fallback */}
                   <Route path="*" element={<NotFound />} />
@@ -156,6 +160,7 @@ export default function App() {
           </BrowserRouter>
         </AuthProvider>
       </ToastProvider>
+      </LanguageProvider>
     </ThemeProvider>
   );
 }

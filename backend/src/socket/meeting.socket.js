@@ -7,6 +7,45 @@ import attendanceService from '../services/attendance.service.js';
 const activeRooms = new Map(); // roomId -> { roomId, meetingId, hostUserId, participants: Map, permissions, activeScreenSharer }
 const activePolls = new Map();
 
+const ALLOWED_CHAT_MIME_TYPES = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/jpg',
+  'image/webp',
+  'image/gif',
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+]);
+const ALLOWED_CHAT_EXT_REGEX = /\.(png|jpe?g|webp|gif|pdf|docx?)$/i;
+const MAX_CHAT_FILE_BYTES = 5 * 1024 * 1024; // 5 MB raw file size cap
+const MAX_CHAT_DATA_URL_LEN = Math.ceil(MAX_CHAT_FILE_BYTES * 1.4) + 256;
+
+const validateChatFile = (file) => {
+  if (!file || typeof file !== 'object') return { ok: false, reason: 'Invalid file attachment.' };
+  const name = typeof file.name === 'string' ? file.name.trim() : '';
+  const type = typeof file.type === 'string' ? file.type.trim().toLowerCase() : '';
+  const dataUrl = typeof file.dataUrl === 'string' ? file.dataUrl : '';
+  const size = Number(file.size) || 0;
+
+  if (!name || !dataUrl.startsWith('data:')) {
+    return { ok: false, reason: 'Invalid file payload.' };
+  }
+  if (/\.svgz?$|\.html?$/i.test(name) || type.includes('svg') || type.includes('html')) {
+    return { ok: false, reason: 'SVG and HTML files are not allowed for security reasons.' };
+  }
+  if (!ALLOWED_CHAT_MIME_TYPES.has(type) || !ALLOWED_CHAT_EXT_REGEX.test(name)) {
+    return { ok: false, reason: 'Only PNG, JPG, WebP, GIF, PDF, DOC, and DOCX files are allowed.' };
+  }
+  if (!dataUrl.startsWith(`data:${type};base64,`)) {
+    return { ok: false, reason: 'File content header does not match declared file type.' };
+  }
+  if (size > MAX_CHAT_FILE_BYTES || dataUrl.length > MAX_CHAT_DATA_URL_LEN) {
+    return { ok: false, reason: 'File size exceeds the 5 MB limit.' };
+  }
+  return { ok: true, sanitized: { name: name.slice(0, 180), size, type, dataUrl } };
+};
+
 export const setupMeetingSocket = (io) => {
   io.use(async (socket, next) => {
     try {
@@ -31,6 +70,35 @@ export const setupMeetingSocket = (io) => {
       const room = activeRooms.get(roomId);
       if (!room) return false;
       return Boolean(room.hostUserId && room.hostUserId === socket.user._id.toString());
+    };
+
+    const isInRoom = (roomId) => {
+      const room = activeRooms.get(roomId);
+      return Boolean(room?.participants?.has(socket.id));
+    };
+
+    const emitWaitingListToHost = async (roomId, meetingId) => {
+      const room = activeRooms.get(roomId);
+      if (!room) return;
+      try {
+        const lookup = meetingId
+          ? Meeting.findById(meetingId)
+          : Meeting.findOne({ meetingCode: String(roomId).toUpperCase() });
+        const mtg = await lookup.select('waitingList').populate('waitingList.user', 'name role').lean();
+        const waitingUsers = (mtg?.waitingList || []).map((w) => ({
+          userId: (w.user?._id || w.user)?.toString(),
+          name: w.user?.name || 'Participant',
+          role: w.user?.role || 'Participant',
+          requestedAt: w.requestedAt,
+        }));
+        for (const [sid, p] of room.participants.entries()) {
+          if (p.isHost) {
+            io.to(sid).emit('waiting-list-updated', waitingUsers);
+          }
+        }
+      } catch (err) {
+        console.warn('Error fetching waiting list:', err.message);
+      }
     };
 
     socket.on('join-room', async ({ meetingId, meetingCode, initialAudio = false, initialVideo = false }) => {
@@ -127,6 +195,68 @@ export const setupMeetingSocket = (io) => {
       if (activePolls.has(roomId)) {
         socket.emit('active-poll', activePolls.get(roomId));
       }
+
+      if (isHost) {
+        await emitWaitingListToHost(roomId, meeting?._id || meetingId);
+      }
+    });
+
+    // Waiting Room: Participant joins waiting channel while awaiting host admission
+    socket.on('join-waiting-room', async ({ meetingCode, meetingId }) => {
+      const roomId = meetingCode ? meetingCode.toUpperCase() : meetingId;
+      if (!roomId) return;
+      socket.join(`waiting:${roomId}`);
+      socket.waitingRoomId = roomId;
+      await emitWaitingListToHost(roomId, meetingId);
+    });
+
+    // Waiting Room: Host admits a waiting participant
+    socket.on('host-admit-user', async ({ roomId, meetingId, userId }) => {
+      if (!verifyHost(roomId)) {
+        socket.emit('error-message', { message: 'Host permission required to admit participants.' });
+        return;
+      }
+      if (!userId) return;
+      try {
+        const lookup = meetingId
+          ? Meeting.findById(meetingId)
+          : Meeting.findOne({ meetingCode: String(roomId).toUpperCase() });
+        const mtg = await lookup;
+        if (!mtg) return;
+        const idx = mtg.waitingList.findIndex((w) => (w.user?._id || w.user)?.toString() === String(userId));
+        if (idx === -1) return;
+        mtg.waitingList.splice(idx, 1);
+        if (!mtg.isParticipant(userId)) {
+          mtg.participants.push({ user: userId, role: 'participant' });
+        }
+        await mtg.save();
+        io.to(`waiting:${String(roomId).toUpperCase()}`).emit('waiting-admitted', { userId: String(userId), meetingId: mtg._id.toString() });
+        await emitWaitingListToHost(roomId, mtg._id);
+      } catch (err) {
+        console.warn('Host admit error:', err.message);
+      }
+    });
+
+    // Waiting Room: Host denies a waiting participant
+    socket.on('host-deny-user', async ({ roomId, meetingId, userId }) => {
+      if (!verifyHost(roomId)) {
+        socket.emit('error-message', { message: 'Host permission required to manage waiting room.' });
+        return;
+      }
+      if (!userId) return;
+      try {
+        const lookup = meetingId
+          ? Meeting.findById(meetingId)
+          : Meeting.findOne({ meetingCode: String(roomId).toUpperCase() });
+        const mtg = await lookup;
+        if (!mtg) return;
+        mtg.waitingList = mtg.waitingList.filter((w) => (w.user?._id || w.user)?.toString() !== String(userId));
+        await mtg.save();
+        io.to(`waiting:${String(roomId).toUpperCase()}`).emit('waiting-denied', { userId: String(userId) });
+        await emitWaitingListToHost(roomId, mtg._id);
+      } catch (err) {
+        console.warn('Host deny error:', err.message);
+      }
     });
 
     // WebRTC Signaling (General & Dedicated Audio matching reference implementation)
@@ -215,6 +345,7 @@ export const setupMeetingSocket = (io) => {
 
     // Participant Media Toggles
     socket.on('toggle-audio', ({ roomId, enabled }) => {
+      if (!isInRoom(roomId)) return;
       const room = activeRooms.get(roomId);
       if (room?.participants?.has(socket.id)) {
         room.participants.get(socket.id).audio = Boolean(enabled);
@@ -223,6 +354,7 @@ export const setupMeetingSocket = (io) => {
     });
 
     socket.on('toggle-video', ({ roomId, enabled }) => {
+      if (!isInRoom(roomId)) return;
       const room = activeRooms.get(roomId);
       if (room?.participants?.has(socket.id)) {
         room.participants.get(socket.id).video = Boolean(enabled);
@@ -276,9 +408,11 @@ export const setupMeetingSocket = (io) => {
       io.to(roomId).emit('screen-share-stopped', { socketId: socket.id });
     });
 
-    // Screen share frame relay
+    // Screen share frame relay (restricted to active screen sharer)
     socket.on('screen-share-frame', ({ roomId, frame }) => {
       if (!roomId || !frame) return;
+      const room = activeRooms.get(roomId);
+      if (room?.activeScreenSharer?.socketId !== socket.id) return;
       socket.to(roomId).emit('screen-share-frame', {
         socketId: socket.id,
         userId: socket.user?._id?.toString(),
@@ -287,9 +421,9 @@ export const setupMeetingSocket = (io) => {
       });
     });
 
-    // Camera frame relay
+    // Camera frame relay (requires room membership)
     socket.on('camera-frame', ({ roomId, frame }) => {
-      if (!roomId || !frame) return;
+      if (!roomId || !frame || !isInRoom(roomId)) return;
       socket.to(roomId).emit('camera-frame', {
         socketId: socket.id,
         userId: socket.user?._id?.toString(),
@@ -420,24 +554,42 @@ export const setupMeetingSocket = (io) => {
       }
     });
 
-    // Chat
+    // Chat (enforces room membership & strict file attachment validation)
     socket.on('send-message', ({ roomId, message, file }) => {
+      if (!isInRoom(roomId)) return;
       const textMessage = typeof message === 'string'
         ? message
         : (message?.content || message?.message || message?.text || '');
-      const attachedFile = file || (typeof message === 'object' ? message?.file : null);
+      const safeText = typeof textMessage === 'string' ? textMessage.slice(0, 4000) : '';
+      const rawFile = file || (typeof message === 'object' ? message?.file : null);
+
+      let attachedFile = null;
+      if (rawFile) {
+        const check = validateChatFile(rawFile);
+        if (!check.ok) {
+          socket.emit('error-message', { message: check.reason });
+          return;
+        }
+        attachedFile = check.sanitized;
+      }
+
+      if (!safeText.trim() && !attachedFile) return;
 
       io.to(roomId).emit('new-message', {
-        id: Date.now().toString(),
+        id: `${Date.now()}-${socket.id.slice(-4)}`,
         sender: { _id: socket.user._id, name: socket.user.name },
-        message: textMessage,
-        file: attachedFile || null,
+        message: safeText,
+        file: attachedFile,
         timestamp: new Date().toISOString(),
       });
     });
 
     // Polling Socket Events
     socket.on('create-poll', ({ roomId, question, options }) => {
+      if (!verifyHost(roomId)) {
+        socket.emit('error-message', { message: 'Host permission required to create polls.' });
+        return;
+      }
       if (!roomId || !question?.trim() || !Array.isArray(options)) return;
       const validOptions = options
         .map((opt) => (typeof opt === 'string' ? opt.trim() : ''))
@@ -466,6 +618,7 @@ export const setupMeetingSocket = (io) => {
     });
 
     socket.on('vote-poll', ({ roomId, pollId, optionId }) => {
+      if (!isInRoom(roomId)) return;
       const poll = activePolls.get(roomId);
       if (!poll || poll.id !== pollId || !poll.isActive) return;
 
@@ -483,6 +636,10 @@ export const setupMeetingSocket = (io) => {
     });
 
     socket.on('end-poll', ({ roomId, pollId }) => {
+      if (!verifyHost(roomId)) {
+        socket.emit('error-message', { message: 'Host permission required to end polls.' });
+        return;
+      }
       const poll = activePolls.get(roomId);
       if (!poll || poll.id !== pollId) return;
 

@@ -5,18 +5,19 @@ import {
   ClipboardList,
   Users,
   ArrowRight,
-  ShieldCheck,
   MessageSquare,
   BarChart3,
   GraduationCap,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { SEO } from '../components/common/SEO';
 
 export const Landing = () => {
   const [meetingCode, setMeetingCode] = useState('');
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
+  const { t } = useLanguage();
 
   const handleJoinByCode = (e) => {
     e.preventDefault();
@@ -34,68 +35,82 @@ export const Landing = () => {
       />
 
       {/* Hero Section */}
-      <section className="py-20 md:py-28 px-4 sm:px-6 lg:px-8 border-b border-border-color bg-surface-50 dark:bg-surface-900">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-surface-100 dark:bg-surface-800 text-text-primary mb-6 border border-border-color">
-            <ShieldCheck size={14} />
-            <span>Modern Meeting &amp; Learning Platform</span>
+      <section className="pt-6 md:pt-8 pb-0 px-4 sm:px-6 lg:px-8 border-b border-border-color bg-surface-50 dark:bg-surface-900 overflow-hidden">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 items-end">
+          {/* Left: Headline, Subtitle & Actions */}
+          <div className="text-center lg:text-left self-center pb-6 lg:pb-10">
+            <h1 className="text-3xl sm:text-4xl xl:text-5xl font-extrabold tracking-tight text-text-primary leading-tight">
+              {t('landing.heroTitle1')} <br className="hidden sm:inline" />
+              <span className="text-emerald-700 dark:text-emerald-400">{t('landing.heroTitle2')}</span>
+            </h1>
+
+            <p className="mt-4 text-sm sm:text-base text-text-secondary max-w-xl mx-auto lg:mx-0 leading-relaxed">
+              {t('landing.heroSub')}
+            </p>
+
+            {/* Quick Actions / Join Form */}
+            <div className="mt-6 flex flex-col sm:flex-row items-center lg:items-start justify-center lg:justify-start gap-3">
+              {isAuthenticated ? (
+                <Link
+                  to="/dashboard"
+                  className="btn btn-primary btn-lg w-full sm:w-auto flex items-center justify-center gap-2"
+                >
+                  <span>{t('landing.goToDashboard')}</span>
+                  <ArrowRight size={18} />
+                </Link>
+              ) : (
+                <Link
+                  to="/signup"
+                  className="btn btn-primary btn-lg w-full sm:w-auto flex items-center justify-center gap-2"
+                >
+                  <span>{t('landing.createFreeAccount')}</span>
+                  <ArrowRight size={18} />
+                </Link>
+              )}
+
+              <form onSubmit={handleJoinByCode} className="flex items-center gap-2 w-full sm:w-auto">
+                <input
+                  type="text"
+                  placeholder={t('landing.enterCodePlaceholder')}
+                  value={meetingCode}
+                  onChange={(e) => setMeetingCode(e.target.value.toUpperCase())}
+                  maxLength={6}
+                  aria-label="6-character meeting code"
+                  className="input-field text-center uppercase tracking-widest font-mono text-sm h-11 w-full sm:w-44"
+                />
+                <button type="submit" className="btn btn-secondary h-11 px-4 text-sm font-semibold">
+                  {t('landing.joinMeeting')}
+                </button>
+              </form>
+            </div>
+
+            {/* Quick Anchor Navigation */}
+            <div className="mt-5 flex items-center justify-center lg:justify-start gap-6 text-xs text-text-secondary">
+              <a href="#features" className="hover:text-text-primary transition-colors underline decoration-border-color underline-offset-4">
+                {t('landing.exploreFeatures')}
+              </a>
+              <span className="text-border-color">•</span>
+              <a href="#how-it-works" className="hover:text-text-primary transition-colors underline decoration-border-color underline-offset-4">
+                {t('landing.howItWorksLink')}
+              </a>
+              <span className="text-border-color">•</span>
+              <Link to="/share" className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline underline-offset-4">
+                {t('nav.textShare')} →
+              </Link>
+            </div>
           </div>
 
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-text-primary leading-tight">
-            Meet, Teach and Learn — <br className="hidden sm:inline" />
-            <span>Without Confusion.</span>
-          </h1>
-
-          <p className="mt-6 text-base sm:text-lg text-text-secondary max-w-2xl mx-auto leading-relaxed">
-            StudyHub provides clear video meetings, interactive virtual classes, automated attendance tracking,
-            and collaborative tools built specifically for students, educators, and study groups.
-          </p>
-
-          {/* Quick Actions / Join Form */}
-          <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto">
-            {isAuthenticated ? (
-              <Link
-                to="/dashboard"
-                className="btn btn-primary btn-lg w-full sm:w-auto flex items-center justify-center gap-2"
-              >
-                <span>Go to Dashboard</span>
-                <ArrowRight size={18} />
-              </Link>
-            ) : (
-              <Link
-                to="/signup"
-                className="btn btn-primary btn-lg w-full sm:w-auto flex items-center justify-center gap-2"
-              >
-                <span>Create Free Account</span>
-                <ArrowRight size={18} />
-              </Link>
-            )}
-
-            <form onSubmit={handleJoinByCode} className="flex items-center gap-2 w-full sm:w-auto">
-              <input
-                type="text"
-                placeholder="Enter Meeting Code"
-                value={meetingCode}
-                onChange={(e) => setMeetingCode(e.target.value.toUpperCase())}
-                maxLength={6}
-                aria-label="6-character meeting code"
-                className="input-field text-center uppercase tracking-widest font-mono text-sm h-11 w-full sm:w-44"
-              />
-              <button type="submit" className="btn btn-secondary h-11 px-4 text-sm font-semibold">
-                Join Meeting
-              </button>
-            </form>
-          </div>
-
-          {/* Quick Anchor Navigation */}
-          <div className="mt-8 flex items-center justify-center gap-6 text-xs text-text-secondary">
-            <a href="#features" className="hover:text-text-primary transition-colors underline decoration-border-color underline-offset-4">
-              Explore Features ↓
-            </a>
-            <span className="text-border-color">•</span>
-            <a href="#how-it-works" className="hover:text-text-primary transition-colors underline decoration-border-color underline-offset-4">
-              How It Works ↓
-            </a>
+          {/* Right: Seamless Cartoon Illustration (transparent PNG — matches Light, Dark & Reading backgrounds) */}
+          <div className="flex items-end justify-center lg:justify-end">
+            <img
+              src="/studyhub-hero-cartoon.webp"
+              alt="Student attending a live online class on StudyHub"
+              width="958"
+              height="663"
+              decoding="async"
+              className="hero-cartoon-img w-full max-w-sm sm:max-w-md lg:max-w-[500px] h-auto object-contain select-none dark:drop-shadow-[0_10px_28px_rgba(16,185,129,0.16)]"
+              loading="eager"
+            />
           </div>
         </div>
       </section>
@@ -104,10 +119,10 @@ export const Landing = () => {
       <section id="features" className="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
         <div className="text-center max-w-2xl mx-auto mb-14">
           <h2 className="text-2xl sm:text-3xl font-bold text-text-primary">
-            Essential Tools for Online Learning &amp; Collaboration
+            {t('landing.featuresTitle')}
           </h2>
           <p className="mt-3 text-sm text-text-secondary">
-            Everything students, teachers, and study groups need for productive sessions with zero clutter.
+            {t('landing.featuresSub')}
           </p>
         </div>
 
@@ -118,9 +133,9 @@ export const Landing = () => {
               <div className="w-10 h-10 rounded-lg bg-surface-100 dark:bg-surface-800 text-text-primary flex items-center justify-center mb-4 border border-border-color">
                 <Video size={20} />
               </div>
-              <h3 className="text-base font-semibold text-text-primary">Instant &amp; Scheduled Meetings</h3>
+              <h3 className="text-base font-semibold text-text-primary">{t('landing.f1Title')}</h3>
               <p className="mt-2 text-xs sm:text-sm text-text-secondary leading-relaxed">
-                Launch a live session instantly or schedule classes in advance with unique, easy-to-share 6-character room codes.
+                {t('landing.f1Desc')}
               </p>
             </div>
           </div>
@@ -131,9 +146,9 @@ export const Landing = () => {
               <div className="w-10 h-10 rounded-lg bg-surface-100 dark:bg-surface-800 text-text-primary flex items-center justify-center mb-4 border border-border-color">
                 <GraduationCap size={20} />
               </div>
-              <h3 className="text-base font-semibold text-text-primary">Virtual Classes &amp; Study Sessions</h3>
+              <h3 className="text-base font-semibold text-text-primary">{t('landing.f2Title')}</h3>
               <p className="mt-2 text-xs sm:text-sm text-text-secondary leading-relaxed">
-                Optimized peer media mesh with screen sharing and audio-video feeds ideal for mentorship, lectures, and study groups.
+                {t('landing.f2Desc')}
               </p>
             </div>
           </div>
@@ -144,9 +159,9 @@ export const Landing = () => {
               <div className="w-10 h-10 rounded-lg bg-surface-100 dark:bg-surface-800 text-text-primary flex items-center justify-center mb-4 border border-border-color">
                 <ClipboardList size={20} />
               </div>
-              <h3 className="text-base font-semibold text-text-primary">Automated Attendance Tracking</h3>
+              <h3 className="text-base font-semibold text-text-primary">{t('landing.f3Title')}</h3>
               <p className="mt-2 text-xs sm:text-sm text-text-secondary leading-relaxed">
-                Automatically records join times, departures, and active durations without disrupting learning with manual roll calls.
+                {t('landing.f3Desc')}
               </p>
             </div>
           </div>
@@ -157,9 +172,9 @@ export const Landing = () => {
               <div className="w-10 h-10 rounded-lg bg-surface-100 dark:bg-surface-800 text-text-primary flex items-center justify-center mb-4 border border-border-color">
                 <Users size={20} />
               </div>
-              <h3 className="text-base font-semibold text-text-primary">Host Moderation &amp; Control</h3>
+              <h3 className="text-base font-semibold text-text-primary">{t('landing.f4Title')}</h3>
               <p className="mt-2 text-xs sm:text-sm text-text-secondary leading-relaxed">
-                Manage participants cleanly: mute audio when needed, enforce waiting rooms, remove disruptive attendees, or end sessions for all.
+                {t('landing.f4Desc')}
               </p>
             </div>
           </div>
@@ -170,9 +185,9 @@ export const Landing = () => {
               <div className="w-10 h-10 rounded-lg bg-surface-100 dark:bg-surface-800 text-text-primary flex items-center justify-center mb-4 border border-border-color">
                 <MessageSquare size={20} />
               </div>
-              <h3 className="text-base font-semibold text-text-primary">In-Meeting Real-Time Chat</h3>
+              <h3 className="text-base font-semibold text-text-primary">{t('landing.f5Title')}</h3>
               <p className="mt-2 text-xs sm:text-sm text-text-secondary leading-relaxed">
-                Exchange text messages, links, and questions seamlessly with timestamps during live sessions without interrupting the speaker.
+                {t('landing.f5Desc')}
               </p>
             </div>
           </div>
@@ -183,9 +198,9 @@ export const Landing = () => {
               <div className="w-10 h-10 rounded-lg bg-surface-100 dark:bg-surface-800 text-text-primary flex items-center justify-center mb-4 border border-border-color">
                 <BarChart3 size={20} />
               </div>
-              <h3 className="text-base font-semibold text-text-primary">Live Host Polling</h3>
+              <h3 className="text-base font-semibold text-text-primary">{t('landing.f6Title')}</h3>
               <p className="mt-2 text-xs sm:text-sm text-text-secondary leading-relaxed">
-                Publish live multiple-choice questions during sessions and collect instantaneous feedback and votes from participants.
+                {t('landing.f6Desc')}
               </p>
             </div>
           </div>
@@ -196,38 +211,38 @@ export const Landing = () => {
       <section id="how-it-works" className="py-16 px-4 sm:px-6 lg:px-8 border-y border-border-color bg-surface-100/50 dark:bg-surface-800/40">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-xl sm:text-2xl font-bold text-text-primary">How StudyHub Works</h2>
-            <p className="text-xs sm:text-sm text-text-secondary mt-1">Host or join a study session in three simple steps</p>
+            <h2 className="text-xl sm:text-2xl font-bold text-text-primary">{t('landing.howTitle')}</h2>
+            <p className="text-xs sm:text-sm text-text-secondary mt-1">{t('landing.howSub')}</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="flex flex-col items-center text-center">
-              <div className="w-10 h-10 rounded-full bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 font-bold flex items-center justify-center text-sm mb-4">
+              <div className="w-10 h-10 rounded-full bg-emerald-700 text-white dark:bg-emerald-600 dark:text-white font-bold flex items-center justify-center text-sm mb-4">
                 1
               </div>
-              <h3 className="text-sm font-semibold text-text-primary">Create or Schedule</h3>
+              <h3 className="text-sm font-semibold text-text-primary">{t('landing.s1Title')}</h3>
               <p className="text-xs text-text-secondary mt-1 max-w-xs">
-                Log in and create a meeting instantly or schedule for a specific date and duration.
+                {t('landing.s1Desc')}
               </p>
             </div>
 
             <div className="flex flex-col items-center text-center">
-              <div className="w-10 h-10 rounded-full bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 font-bold flex items-center justify-center text-sm mb-4">
+              <div className="w-10 h-10 rounded-full bg-emerald-700 text-white dark:bg-emerald-600 dark:text-white font-bold flex items-center justify-center text-sm mb-4">
                 2
               </div>
-              <h3 className="text-sm font-semibold text-text-primary">Share the Code</h3>
+              <h3 className="text-sm font-semibold text-text-primary">{t('landing.s2Title')}</h3>
               <p className="text-xs text-text-secondary mt-1 max-w-xs">
-                Send your unique 6-character meeting code or direct link to participants or students.
+                {t('landing.s2Desc')}
               </p>
             </div>
 
             <div className="flex flex-col items-center text-center">
-              <div className="w-10 h-10 rounded-full bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 font-bold flex items-center justify-center text-sm mb-4">
+              <div className="w-10 h-10 rounded-full bg-emerald-700 text-white dark:bg-emerald-600 dark:text-white font-bold flex items-center justify-center text-sm mb-4">
                 3
               </div>
-              <h3 className="text-sm font-semibold text-text-primary">Connect &amp; Learn</h3>
+              <h3 className="text-sm font-semibold text-text-primary">{t('landing.s3Title')}</h3>
               <p className="text-xs text-text-secondary mt-1 max-w-xs">
-                Enter the room with video, audio, screen share, chat, polls, and automatic attendance.
+                {t('landing.s3Desc')}
               </p>
             </div>
           </div>
@@ -236,29 +251,29 @@ export const Landing = () => {
 
       {/* CTA */}
       <section className="py-16 px-4 sm:px-6 lg:px-8 text-center max-w-3xl mx-auto">
-        <h2 className="text-2xl sm:text-3xl font-bold text-text-primary">Ready to get started?</h2>
+        <h2 className="text-2xl sm:text-3xl font-bold text-text-primary">{t('landing.ctaTitle')}</h2>
         <p className="mt-2 text-sm text-text-secondary">
-          Experience clean, dependable video meetings designed specifically for education and mentoring.
+          {t('landing.ctaSub')}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-4">
           {isAuthenticated ? (
             <Link to="/dashboard" className="btn btn-primary btn-md flex items-center gap-2">
-              <span>Go to Dashboard</span>
+              <span>{t('landing.goToDashboard')}</span>
               <ArrowRight size={16} />
             </Link>
           ) : (
             <>
               <Link to="/signup" className="btn btn-primary btn-md flex items-center gap-2">
-                <span>Create Account</span>
+                <span>{t('landing.createAccount')}</span>
                 <ArrowRight size={16} />
               </Link>
               <Link to="/login" className="btn btn-secondary btn-md">
-                Log In
+                {t('nav.login')}
               </Link>
             </>
           )}
           <Link to="/feedback" className="btn btn-secondary btn-md">
-            Give Feedback
+            {t('landing.giveFeedback')}
           </Link>
         </div>
       </section>

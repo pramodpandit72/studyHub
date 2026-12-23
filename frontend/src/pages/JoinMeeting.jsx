@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { meetingApi } from '../services/meeting.api';
+import { getSocket } from '../services/socket';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { PageLoader, ButtonLoader } from '../components/common/Loader';
@@ -24,6 +25,7 @@ export const JoinMeeting = () => {
   const [meeting, setMeeting] = useState(null);
   const [loading, setLoading] = useState(true);
   const [joining, setJoining] = useState(false);
+  const [waitingStatus, setWaitingStatus] = useState('none'); // 'none' | 'waiting' | 'denied'
   const [isAudioEnabled, setIsAudioEnabled] = useState(false);
   const [isVideoEnabled, setIsVideoEnabled] = useState(false);
   const [localStream, setLocalStream] = useState(null);
@@ -83,12 +85,50 @@ export const JoinMeeting = () => {
     };
   }, [localStream]);
 
+  // Listen for host admission / denial while in Waiting Room
+  useEffect(() => {
+    if (waitingStatus !== 'waiting' || !meeting) return undefined;
+    const socket = getSocket();
+    const joinWaiting = () => {
+      socket.emit('join-waiting-room', {
+        meetingCode: meeting.meetingCode,
+        meetingId: meeting._id,
+      });
+    };
+    const handleAdmitted = ({ userId }) => {
+      if (!user?._id || String(userId) === String(user._id)) {
+        navigate(`/meetings/${meeting._id}/room`, {
+          state: {
+            meeting,
+            initialAudio: isAudioEnabled,
+            initialVideo: isVideoEnabled,
+          },
+        });
+      }
+    };
+    const handleDenied = ({ userId }) => {
+      if (!user?._id || String(userId) === String(user._id)) {
+        setWaitingStatus('denied');
+      }
+    };
+    socket.on('connect', joinWaiting);
+    socket.on('waiting-admitted', handleAdmitted);
+    socket.on('waiting-denied', handleDenied);
+    if (socket.connected) joinWaiting();
+
+    return () => {
+      socket.off('connect', joinWaiting);
+      socket.off('waiting-admitted', handleAdmitted);
+      socket.off('waiting-denied', handleDenied);
+    };
+  }, [waitingStatus, meeting, user, navigate, isAudioEnabled, isVideoEnabled]);
+
   const handleEnterMeeting = async () => {
     setJoining(true);
     try {
       const { data } = await meetingApi.join(code);
       if (data.data?.waiting) {
-        error('You have been placed in the waiting room. Host will admit you shortly.');
+        setWaitingStatus('waiting');
         return;
       }
       navigate(`/meetings/${meeting._id}/room`, {
@@ -107,6 +147,41 @@ export const JoinMeeting = () => {
 
   if (loading) return <PageLoader />;
 
+  if (waitingStatus === 'waiting' || waitingStatus === 'denied') {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center py-12 px-4 max-w-md mx-auto w-full text-center">
+        <div className="card p-8 w-full space-y-4">
+          <div className="w-12 h-12 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center mx-auto text-emerald-700 dark:text-emerald-400">
+            <ShieldCheck size={24} aria-hidden="true" />
+          </div>
+          <h1 className="text-lg font-bold text-text-primary">
+            {waitingStatus === 'waiting' ? 'Waiting for Host Approval' : 'Entry Declined'}
+          </h1>
+          <p className="text-xs sm:text-sm text-text-secondary">
+            {waitingStatus === 'waiting'
+              ? `You are in the waiting room for "${meeting?.title || 'this meeting'}". You will join automatically once the host admits you.`
+              : 'The host declined your request to join this meeting.'}
+          </p>
+          {waitingStatus === 'waiting' && (
+            <div className="flex items-center justify-center gap-2 text-xs text-emerald-700 dark:text-emerald-400 font-medium pt-1">
+              <span className="spinner w-4 h-4 border-2" />
+              <span>Waiting for admission...</span>
+            </div>
+          )}
+          <div className="pt-2">
+            <button
+              onClick={() => navigate('/meetings')}
+              className="btn btn-secondary btn-sm inline-flex items-center gap-1.5"
+            >
+              <ArrowLeft size={14} aria-hidden="true" />
+              <span>Back to Meetings</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex-1 flex flex-col justify-center py-8 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto w-full">
       {/* Top Bar: Back Button & Theme Toggle */}
@@ -116,8 +191,8 @@ export const JoinMeeting = () => {
           className="btn btn-secondary btn-sm flex items-center gap-1.5"
           aria-label="Back to Meetings"
         >
-          <ArrowLeft size={15} />
-          <span>← Back to Meetings</span>
+          <ArrowLeft size={15} aria-hidden="true" />
+          <span>Back to Meetings</span>
         </button>
       </div>
 
@@ -151,7 +226,7 @@ export const JoinMeeting = () => {
                 onClick={toggleMic}
                 className={`p-3 rounded-full transition shadow-md border ${
                   isAudioEnabled
-                    ? 'bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-emerald-950 dark:border-emerald-400'
+                    ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-emerald-600 dark:text-white dark:border-emerald-500'
                     : 'bg-red-600 text-white border-red-600 dark:bg-red-600 dark:text-white dark:border-red-500'
                 }`}
                 title={isAudioEnabled ? 'Mute Mic' : 'Unmute Mic'}
@@ -164,7 +239,7 @@ export const JoinMeeting = () => {
                 onClick={toggleCamera}
                 className={`p-3 rounded-full transition shadow-md border ${
                   isVideoEnabled
-                    ? 'bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-emerald-950 dark:border-emerald-400'
+                    ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-emerald-600 dark:text-white dark:border-emerald-500'
                     : 'bg-red-600 text-white border-red-600 dark:bg-red-600 dark:text-white dark:border-red-500'
                 }`}
                 title={isVideoEnabled ? 'Turn Off Camera' : 'Turn On Camera'}

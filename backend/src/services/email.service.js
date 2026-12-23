@@ -28,13 +28,9 @@ const emailService = {
     const publicKey = env.EMAILJS_PUBLIC_KEY;
     const privateKey = env.EMAILJS_PRIVATE_KEY;
 
-    if (env.NODE_ENV === 'development' || env.NODE_ENV === 'test') {
-      console.log(`[EMAIL DEV LOG] Signup verification OTP for ${toEmail}: ${otp}`);
-    }
-
-    // Suppress external EmailJS call for test suites or fictitious/example domains
+    // Never log plaintext OTP codes to stdout.
     if (shouldSimulateEmail(toEmail)) {
-      console.log(`[EMAIL SERVICE] Simulated signup verification OTP for ${toEmail}: ${otp} (External dispatch suppressed)`);
+      console.log(`[EMAIL SERVICE] Simulated signup verification OTP dispatch for ${toEmail}`);
       return { sent: true, simulated: true };
     }
 
@@ -101,13 +97,9 @@ const emailService = {
     const publicKey = env.EMAILJS_PUBLIC_KEY;
     const privateKey = env.EMAILJS_PRIVATE_KEY;
 
-    if (env.NODE_ENV === 'development' || env.NODE_ENV === 'test') {
-      console.log(`[EMAIL DEV LOG] Password reset code for ${toEmail}: ${resetCode}`);
-    }
-
-    // Suppress external EmailJS call for test suites or fictitious/example domains
+    // Never log plaintext reset codes to stdout.
     if (shouldSimulateEmail(toEmail)) {
-      console.log(`[EMAIL SERVICE] Simulated password reset code for ${toEmail}: ${resetCode} (External dispatch suppressed)`);
+      console.log(`[EMAIL SERVICE] Simulated password reset dispatch for ${toEmail}`);
       return { sent: true, simulated: true };
     }
 

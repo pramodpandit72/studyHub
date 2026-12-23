@@ -4,6 +4,7 @@ import { ArrowLeft, MessageSquare, CheckCircle, Clock } from 'lucide-react';
 import { submitFeedback, getMyFeedback } from '../services/feedback.api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { useLanguage } from '../context/LanguageContext';
 import { SEO } from '../components/common/SEO';
 
 const RATINGS = ['Very Good', 'Good', 'Okay', 'Poor', 'Very Poor'];
@@ -12,6 +13,7 @@ const CATEGORIES = ['Website', 'Meeting', 'Login/Signup', 'Video/Audio', 'Other'
 export const Feedback = () => {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
+  const { t } = useLanguage();
   const { success, error } = useToast();
 
   const [rating, setRating] = useState('Very Good');
@@ -93,8 +95,8 @@ export const Feedback = () => {
           className="btn btn-secondary btn-sm flex items-center gap-2"
           aria-label="Go back"
         >
-          <ArrowLeft size={16} />
-          <span>← Back</span>
+          <ArrowLeft size={16} aria-hidden="true" />
+          <span>{t('feedback.back')}</span>
         </button>
       </div>
 
@@ -102,15 +104,15 @@ export const Feedback = () => {
         {/* Header */}
         <div className="pb-6 border-b border-border-color mb-6">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-emerald-700 text-white dark:bg-emerald-600 dark:text-white flex items-center justify-center">
               <MessageSquare size={18} />
             </div>
             <div>
               <h1 className="text-xl font-bold text-text-primary tracking-tight">
-                Give us Feedback
+                {t('feedback.title')}
               </h1>
               <p className="text-xs text-text-secondary mt-0.5">
-                Tell us what you liked or how we can make StudyHub simpler for you.
+                {t('feedback.subtitle')}
               </p>
             </div>
           </div>
@@ -119,7 +121,7 @@ export const Feedback = () => {
         {submitted ? (
           /* Confirmation Screen */
           <div className="py-8 text-center space-y-4">
-            <div className="w-12 h-12 rounded-full bg-emerald-600 text-white dark:bg-emerald-500 dark:text-emerald-950 mx-auto flex items-center justify-center">
+            <div className="w-12 h-12 rounded-full bg-emerald-700 text-white dark:bg-emerald-600 dark:text-white mx-auto flex items-center justify-center">
               <CheckCircle size={24} />
             </div>
             <div>
@@ -158,7 +160,7 @@ export const Feedback = () => {
             {/* Rating Question */}
             <div>
               <label className="label text-sm font-semibold mb-2">
-                How was your experience? <span className="text-emerald-600 dark:text-emerald-400">*</span>
+                {t('feedback.ratingLabel')} <span className="text-emerald-600 dark:text-emerald-400">*</span>
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                 {RATINGS.map((r) => {
@@ -170,7 +172,7 @@ export const Feedback = () => {
                       onClick={() => setRating(r)}
                       className={`p-2.5 rounded-lg border text-xs font-medium text-center transition flex flex-col items-center justify-center gap-1 ${
                         isSelected
-                          ? 'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-400 dark:bg-emerald-500 dark:text-emerald-950 shadow-xs'
+                          ? 'border-emerald-700 bg-emerald-700 text-white dark:border-emerald-500 dark:bg-emerald-600 dark:text-white shadow-xs'
                           : 'border-border-color bg-surface-50 dark:bg-surface-800 text-text-primary hover:border-emerald-400'
                       }`}
                     >
@@ -184,7 +186,7 @@ export const Feedback = () => {
             {/* Category Question */}
             <div>
               <label className="label text-sm font-semibold mb-2">
-                What is your feedback about? <span className="text-text-tertiary text-xs font-normal">(Optional)</span>
+                {t('feedback.categoryLabel')} <span className="text-text-tertiary text-xs font-normal">{t('feedback.optional')}</span>
               </label>
               <div className="flex flex-wrap gap-2">
                 {CATEGORIES.map((c) => {
@@ -196,7 +198,7 @@ export const Feedback = () => {
                       onClick={() => setCategory(c)}
                       className={`px-3 py-1.5 rounded-full border text-xs font-medium transition ${
                         isSelected
-                          ? 'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-400 dark:bg-emerald-500 dark:text-emerald-950'
+                          ? 'border-emerald-700 bg-emerald-700 text-white dark:border-emerald-500 dark:bg-emerald-600 dark:text-white'
                           : 'border-border-color bg-surface-50 dark:bg-surface-800 text-text-secondary hover:text-text-primary'
                       }`}
                     >
@@ -210,14 +212,14 @@ export const Feedback = () => {
             {/* Message Field */}
             <div>
               <label htmlFor="feedback-message" className="label text-sm font-semibold mb-1">
-                What can we improve?
+                {t('feedback.messageLabel')}
               </label>
               <textarea
                 id="feedback-message"
                 rows={4}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Write your feedback in simple words here..."
+                placeholder={t('feedback.messagePlaceholder')}
                 className="input-field text-sm resize-none"
                 maxLength={1000}
               />
@@ -233,7 +235,7 @@ export const Feedback = () => {
                 onClick={() => navigate(-1)}
                 className="btn btn-secondary btn-sm"
               >
-                Cancel
+                {t('feedback.cancel')}
               </button>
 
               <button
@@ -241,7 +243,7 @@ export const Feedback = () => {
                 disabled={submitting}
                 className="btn btn-primary"
               >
-                {submitting ? 'Submitting...' : 'Submit Feedback'}
+                {submitting ? t('feedback.submitting') : t('feedback.submit')}
               </button>
             </div>
           </form>
@@ -253,7 +255,7 @@ export const Feedback = () => {
         <div className="mt-8 card border border-border-color">
           <h2 className="text-sm font-bold text-text-primary mb-3 flex items-center gap-1.5">
             <Clock size={15} />
-            <span>Your Previous Feedback</span>
+            <span>{t('feedback.previousTitle')}</span>
           </h2>
           <div className="space-y-2.5">
             {pastFeedbacks.map((fb) => (

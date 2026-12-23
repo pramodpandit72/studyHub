@@ -137,6 +137,9 @@ export const getMockTestById = async (req, res) => {
 
     return sendSuccess(res, 200, 'Mock test fetched successfully.', { test });
   } catch (error) {
+    if (error.name === 'CastError') {
+      return sendError(res, 400, 'Invalid mock test ID format.');
+    }
     console.error('Error fetching mock test:', error);
     return sendError(res, 500, 'Failed to fetch mock test.');
   }
@@ -199,9 +202,9 @@ export const createMockTest = async (req, res) => {
         return sendError(res, 400, 'Question ' + (i + 1) + ' must have a valid correct answer option selected.');
       }
 
-      const qMarks = q.marks !== undefined && !isNaN(Number(q.marks)) ? Math.max(0.5, Number(q.marks)) : Number(marksPerQuestion || 2);
+      const qMarks = q.marks !== undefined && !isNaN(Number(q.marks)) ? Math.min(100, Math.max(0.5, Number(q.marks))) : Math.min(100, Math.max(0.5, Number(marksPerQuestion || 2)));
       const qNegMarks = hasNegativeMarking
-        ? (q.negativeMarks !== undefined && !isNaN(Number(q.negativeMarks)) ? Math.max(0, Number(q.negativeMarks)) : Number(negativeMarks || 0.5))
+        ? (q.negativeMarks !== undefined && !isNaN(Number(q.negativeMarks)) ? Math.min(qMarks, Math.max(0, Number(q.negativeMarks))) : Math.min(qMarks, Math.max(0, Number(negativeMarks || 0.5))))
         : 0;
 
       calculatedTotalMarks += qMarks;
@@ -216,16 +219,20 @@ export const createMockTest = async (req, res) => {
       });
     }
 
+    const parsedPassing = parseInt(passingPercentage, 10);
+    const safePassing = Number.isNaN(parsedPassing) ? 40 : Math.min(100, Math.max(1, parsedPassing));
+    const safeNegMarks = hasNegativeMarking ? Math.min(20, Math.max(0, Number(negativeMarks) || 0)) : 0;
+
     const newTest = await MockTest.create({
       title: title.trim(),
       category,
       description: description.trim(),
       durationMinutes: parsedDuration,
       totalMarks: Math.round(calculatedTotalMarks * 100) / 100,
-      passingPercentage: Math.min(100, Math.max(1, parseInt(passingPercentage, 10) || 40)),
+      passingPercentage: safePassing,
       difficulty,
       hasNegativeMarking: Boolean(hasNegativeMarking),
-      negativeMarks: hasNegativeMarking ? Number(negativeMarks || 0.5) : 0,
+      negativeMarks: safeNegMarks,
       marksPerQuestion: Number(marksPerQuestion || 2),
       optionsCount: Number(optionsCount || 4),
       createdBy: req.user._id,
@@ -248,13 +255,17 @@ export const deleteMockTest = async (req, res) => {
       return sendError(res, 404, 'Mock test not found.');
     }
 
-    if (test.createdBy && test.createdBy.toString() !== req.user._id.toString() && req.user.role !== 'Admin') {
+    const isCreator = test.createdBy && test.createdBy.toString() === req.user._id.toString();
+    if (!isCreator && req.user.role !== 'Admin') {
       return sendError(res, 403, 'You are not authorized to delete this mock test.');
     }
 
     await MockTest.findByIdAndDelete(req.params.id);
     return sendSuccess(res, 200, 'Mock test deleted successfully.');
   } catch (error) {
+    if (error.name === 'CastError') {
+      return sendError(res, 400, 'Invalid mock test ID format.');
+    }
     console.error('Error deleting mock test:', error);
     return sendError(res, 500, 'Failed to delete mock test.');
   }
@@ -462,8 +473,11 @@ export const startTestSession = async (req, res) => {
       } else {
         // Expire old session
         const evalOld = evaluateTestAnswers(test, existingSession.savedAnswers || {});
+        const expiredAt = existingSession.deadline
+          ? new Date(existingSession.deadline)
+          : new Date(now);
         existingSession.status = 'expired';
-        existingSession.submittedAt = new Date(deadlineTime);
+        existingSession.submittedAt = expiredAt;
         existingSession.score = evalOld.score;
         existingSession.totalMarks = evalOld.totalMarks;
         existingSession.percentage = evalOld.percentage;
@@ -548,7 +562,7 @@ export const saveSessionAnswer = async (req, res) => {
     if (!session) return sendError(res, 404, 'No active test session found.');
 
     const now = Date.now();
-    if (session.deadline && new Date(session.deadline).getTime() < now) {
+    if (!session.isPaused && session.deadline && new Date(session.deadline).getTime() < now) {
       return sendError(res, 400, 'Test time has expired. Cannot save further answers.');
     }
 
@@ -916,6 +930,9 @@ export const getAttemptResult = async (req, res) => {
       },
     });
   } catch (error) {
+    if (error.name === 'CastError') {
+      return sendError(res, 400, 'Invalid attempt ID format.');
+    }
     console.error('Error fetching test attempt:', error);
     return sendError(res, 500, 'Failed to fetch test attempt.');
   }

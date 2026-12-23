@@ -28,6 +28,9 @@ export const getMeetingAttendance = async (req, res) => {
 
     return sendSuccess(res, 200, 'Attendance fetched.', { attendance, summary });
   } catch (error) {
+    if (error.name === 'CastError') {
+      return sendError(res, 400, 'Invalid meeting ID format.');
+    }
     console.error('Get attendance error:', error);
     return sendError(res, 500, 'Failed to fetch attendance.');
   }

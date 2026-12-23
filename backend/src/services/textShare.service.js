@@ -94,6 +94,8 @@ export const normalizeCode = (rawCode) => {
 
 export const isValidCodeFormat = (code) => CODE_REGEX.test(code);
 
+const ALLOWED_TTL_MINUTES = new Set([10, 30, 60, 120]);
+
 export const createShare = (rawContent, options = {}) => {
   if (typeof rawContent !== 'string') {
     throw createHttpError(400, 'Content must be provided as text.');
@@ -105,7 +107,12 @@ export const createShare = (rawContent, options = {}) => {
 
   const maxBytes = options.maxBytes ?? env.TEXT_SHARE_MAX_BYTES;
   const maxItems = options.maxItems ?? env.TEXT_SHARE_MAX_ITEMS;
-  const ttlMs = (options.ttlMinutes ?? env.TEXT_SHARE_TTL_MINUTES) * 60 * 1000;
+  const requestedTtl = Number(options.ttlMinutes);
+  const ttlMinutes = ALLOWED_TTL_MINUTES.has(requestedTtl)
+    ? requestedTtl
+    : env.TEXT_SHARE_TTL_MINUTES;
+  const ttlMs = ttlMinutes * 60 * 1000;
+  const burnAfterRead = Boolean(options.burnAfterRead);
 
   const byteLength = Buffer.byteLength(rawContent, 'utf8');
   if (byteLength > maxBytes) {
@@ -132,6 +139,7 @@ export const createShare = (rawContent, options = {}) => {
     byteLength,
     createdAt: now,
     expiresAt,
+    burnAfterRead,
     deleteTokenHash: hashToken(deleteToken),
   });
 
@@ -139,6 +147,8 @@ export const createShare = (rawContent, options = {}) => {
     sharing_code: sharingCode,
     expires_at: new Date(expiresAt).toISOString(),
     expires_in_seconds: Math.max(0, Math.round((expiresAt - now) / 1000)),
+    ttl_minutes: ttlMinutes,
+    burn_after_read: burnAfterRead,
     max_bytes: maxBytes,
     delete_token: deleteToken,
   };
@@ -170,10 +180,18 @@ export const retrieveShare = (rawCode, options = {}) => {
     throw createHttpError(410, 'This sharing code has expired and the content has been removed.');
   }
 
-  return {
+  const result = {
     content: entry.content,
     expires_at: new Date(entry.expiresAt).toISOString(),
+    burned: Boolean(entry.burnAfterRead),
   };
+
+  if (entry.burnAfterRead) {
+    shareStore.delete(code);
+    recordTombstone(code, now);
+  }
+
+  return result;
 };
 
 export const deleteShare = (rawCode, deleteToken, options = {}) => {

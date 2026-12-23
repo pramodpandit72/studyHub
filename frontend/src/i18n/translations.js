@@ -222,9 +222,6 @@ export const translations = {
       toggleFontTitle: 'Switch between monospace and reading font',
       readingFont: 'Reading Font',
       codeFont: 'Code Font',
-      privacyTitle: 'Temporary in-memory storage:',
-      privacyBody:
-        'Shared text is stored only in server RAM — never written to a database or disk — and is automatically cleared after 30 minutes. Because free-tier hosting restarts after inactivity, active codes may also clear if the server sleeps or restarts.',
     },
   },
   hi: {
@@ -446,9 +443,6 @@ export const translations = {
       toggleFontTitle: 'मोनोस्पेस और रीडिंग फ़ॉन्ट के बीच बदलें',
       readingFont: 'रीडिंग फ़ॉन्ट',
       codeFont: 'कोड फ़ॉन्ट',
-      privacyTitle: 'अस्थायी मेमोरी स्टोरेज:',
-      privacyBody:
-        'साझा किया गया टेक्स्ट केवल सर्वर RAM में रहता है — डेटाबेस या डिस्क में कभी सहेजा नहीं जाता — और 30 मिनट बाद स्वतः हट जाता है। फ़्री-टियर सर्वर रीस्टार्ट या स्लीप होने पर सक्रिय कोड हट सकते हैं।',
     },
   },
 };

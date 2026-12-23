@@ -1,7 +1,10 @@
 import api from './api.js';
 
-export const createSharedText = async (content) => {
-  const response = await api.post('/share/create', { content });
+export const createSharedText = async (content, options = {}) => {
+  const payload = { content };
+  if (options.ttlMinutes) payload.ttl_minutes = options.ttlMinutes;
+  if (options.burnAfterRead) payload.burn_after_read = true;
+  const response = await api.post('/share/create', payload);
   return response.data;
 };
 

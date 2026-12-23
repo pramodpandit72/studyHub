@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Share2,
   Copy,
@@ -14,7 +14,8 @@ import {
   Code2,
   FileText,
   Eraser,
-  Server,
+  Flame,
+  Link2,
 } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -77,21 +78,28 @@ const getFriendlyErrorMessage = (err, fallback) => {
 export const TextShare = () => {
   const { success, error: toastError } = useToast();
   const { t } = useLanguage();
+  const [searchParams] = useSearchParams();
 
   // Sender state
   const [content, setContent] = useState('');
+  const [ttlMinutes, setTtlMinutes] = useState(30);
+  const [burnAfterRead, setBurnAfterRead] = useState(false);
   const [creating, setCreating] = useState(false);
   const [senderError, setSenderError] = useState('');
-  const [shareResult, setShareResult] = useState(null); // { code, expiresAt, deleteToken }
+  const [shareResult, setShareResult] = useState(null); // { code, expiresAt, deleteToken, burnAfterRead, ttlMinutes }
   const [codeCopied, setCodeCopied] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [senderSecondsLeft, setSenderSecondsLeft] = useState(0);
 
-  // Receiver state
-  const [codeInput, setCodeInput] = useState('');
+  // Receiver state (auto-fill from ?code=XXXX share link if present)
+  const [codeInput, setCodeInput] = useState(() => {
+    const pre = searchParams.get('code') || '';
+    return pre.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, CODE_LENGTH);
+  });
   const [retrieving, setRetrieving] = useState(false);
   const [receiverError, setReceiverError] = useState('');
-  const [retrieved, setRetrieved] = useState(null); // { code, content, expiresAt }
+  const [retrieved, setRetrieved] = useState(null); // { code, content, expiresAt, burned }
   const [contentCopied, setContentCopied] = useState(false);
   const [receiverSecondsLeft, setReceiverSecondsLeft] = useState(0);
   const [monoView, setMonoView] = useState(true);
@@ -148,13 +156,16 @@ export const TextShare = () => {
 
     setCreating(true);
     try {
-      const data = await createSharedText(content);
+      const data = await createSharedText(content, { ttlMinutes, burnAfterRead });
       setShareResult({
         code: data.sharing_code,
         expiresAt: data.expires_at,
         deleteToken: data.delete_token || null,
+        burnAfterRead: Boolean(data.burn_after_read),
+        ttlMinutes: data.ttl_minutes || ttlMinutes,
       });
       setCodeCopied(false);
+      setLinkCopied(false);
       success(t('textShare.generatedToast'));
     } catch (err) {
       const msg = getFriendlyErrorMessage(err, t('textShare.createFailed'));
@@ -184,6 +195,19 @@ export const TextShare = () => {
       setCodeCopied(true);
       success(t('textShare.codeCopiedToast'));
       setTimeout(() => setCodeCopied(false), 2000);
+    } catch {
+      toastError(t('textShare.copyFailed'));
+    }
+  };
+
+  const handleCopyShareLink = async () => {
+    if (!shareResult?.code) return;
+    const shareUrl = `${window.location.origin}/share?code=${shareResult.code}`;
+    try {
+      await copyTextToClipboard(shareUrl);
+      setLinkCopied(true);
+      success('Direct share link copied!');
+      setTimeout(() => setLinkCopied(false), 2000);
     } catch {
       toastError(t('textShare.copyFailed'));
     }
@@ -225,6 +249,7 @@ export const TextShare = () => {
         code: normalized,
         content: data.content,
         expiresAt: data.expires_at,
+        burned: Boolean(data.burned),
       });
       setContentCopied(false);
       success(t('textShare.retrievedToast'));
@@ -267,7 +292,7 @@ export const TextShare = () => {
         description="Share notes, paragraphs, and programming code temporarily using a unique 4-character code. No login required and no database storage."
       />
 
-      <div className="max-w-6xl mx-auto space-y-6">
+      <div className="w-full max-w-none space-y-6">
         {/* Page Header */}
         <div className="flex flex-col gap-3">
           <Link
@@ -362,6 +387,42 @@ export const TextShare = () => {
                   </div>
                 </div>
 
+                {/* Expiry Duration & Burn After Reading Controls */}
+                <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg bg-surface-100/70 dark:bg-surface-800/50 border border-border-color text-xs">
+                  <div className="flex items-center gap-2">
+                    <Clock size={14} className="text-emerald-700 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                    <label htmlFor="share-ttl-select" className="font-medium text-text-secondary">
+                      Expires in:
+                    </label>
+                    <select
+                      id="share-ttl-select"
+                      value={ttlMinutes}
+                      onChange={(e) => setTtlMinutes(Number(e.target.value))}
+                      className="input-field py-1 px-2 text-xs w-auto h-8"
+                    >
+                      <option value={10}>10 min</option>
+                      <option value={30}>30 min</option>
+                      <option value={60}>1 hour</option>
+                      <option value={120}>2 hours</option>
+                    </select>
+                  </div>
+
+                  <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={burnAfterRead}
+                      onChange={(e) => setBurnAfterRead(e.target.checked)}
+                      className="w-4 h-4 rounded accent-emerald-700 cursor-pointer"
+                    />
+                    <Flame
+                      size={14}
+                      className={burnAfterRead ? 'text-amber-600 dark:text-amber-400' : 'text-text-tertiary'}
+                      aria-hidden="true"
+                    />
+                    <span className="font-medium text-text-primary">Burn after reading</span>
+                  </label>
+                </div>
+
                 {senderError && (
                   <div className="error-box" role="alert">
                     <AlertCircle size={15} className="shrink-0 mt-0.5" />
@@ -449,6 +510,42 @@ export const TextShare = () => {
                   </p>
                 )}
 
+                {/* Expiry Duration & Burn After Reading Controls */}
+                <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg bg-surface-100/70 dark:bg-surface-800/50 border border-border-color text-xs">
+                  <div className="flex items-center gap-2">
+                    <Clock size={14} className="text-emerald-700 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                    <label htmlFor="share-ttl-select" className="font-medium text-text-secondary">
+                      Expires in:
+                    </label>
+                    <select
+                      id="share-ttl-select"
+                      value={ttlMinutes}
+                      onChange={(e) => setTtlMinutes(Number(e.target.value))}
+                      className="input-field py-1 px-2 text-xs w-auto h-8"
+                    >
+                      <option value={10}>10 min</option>
+                      <option value={30}>30 min</option>
+                      <option value={60}>1 hour</option>
+                      <option value={120}>2 hours</option>
+                    </select>
+                  </div>
+
+                  <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={burnAfterRead}
+                      onChange={(e) => setBurnAfterRead(e.target.checked)}
+                      className="w-4 h-4 rounded accent-emerald-700 cursor-pointer"
+                    />
+                    <Flame
+                      size={14}
+                      className={burnAfterRead ? 'text-amber-600 dark:text-amber-400' : 'text-text-tertiary'}
+                      aria-hidden="true"
+                    />
+                    <span className="font-medium text-text-primary">Burn after reading</span>
+                  </label>
+                </div>
+
                 {senderError && (
                   <div className="error-box" role="alert">
                     <AlertCircle size={15} className="shrink-0 mt-0.5" />
@@ -465,6 +562,16 @@ export const TextShare = () => {
                   >
                     {codeCopied ? <Check size={15} /> : <Copy size={15} />}
                     <span>{codeCopied ? t('textShare.copiedBtn') : t('textShare.copyCodeBtn')}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleCopyShareLink}
+                    disabled={senderExpired}
+                    className="btn btn-secondary"
+                  >
+                    {linkCopied ? <Check size={15} /> : <Link2 size={15} />}
+                    <span>{linkCopied ? 'Link Copied!' : 'Copy Link'}</span>
                   </button>
 
                   {shareResult.deleteToken && !senderExpired && (
@@ -577,15 +684,26 @@ export const TextShare = () => {
                     </span>
                     <span
                       className={`inline-flex items-center gap-1 ${
-                        receiverExpired
+                        retrieved.burned
+                          ? 'text-amber-700 dark:text-amber-400 font-semibold'
+                          : receiverExpired
                           ? 'text-red-600 dark:text-red-400 font-medium'
                           : 'text-text-secondary'
                       }`}
                     >
-                      <Clock size={12} />
-                      {receiverExpired
-                        ? t('textShare.codeExpiredShort')
-                        : formatCountdown(receiverSecondsLeft)}
+                      {retrieved.burned ? (
+                        <>
+                          <Flame size={12} />
+                          <span>Self-destructed after viewing</span>
+                        </>
+                      ) : (
+                        <>
+                          <Clock size={12} />
+                          {receiverExpired
+                            ? t('textShare.codeExpiredShort')
+                            : formatCountdown(receiverSecondsLeft)}
+                        </>
+                      )}
                     </span>
                   </div>
 
@@ -635,15 +753,6 @@ export const TextShare = () => {
               </div>
             )}
           </section>
-        </div>
-
-        {/* Security & Volatile Storage Notice */}
-        <div className="rounded-xl border border-border-color bg-white dark:bg-surface-900 px-4 py-3.5 text-xs text-text-secondary flex flex-col sm:flex-row sm:items-center gap-2.5">
-          <Server size={16} className="text-emerald-700 dark:text-emerald-400 shrink-0" />
-          <p className="leading-relaxed">
-            <strong className="text-text-primary font-semibold">{t('textShare.privacyTitle')}</strong>{' '}
-            {t('textShare.privacyBody')}
-          </p>
         </div>
       </div>
     </div>

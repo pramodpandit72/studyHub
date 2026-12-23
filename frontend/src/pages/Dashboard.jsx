@@ -87,7 +87,7 @@ export const Dashboard = () => {
   if (loading) return <PageLoader />;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-8">
+    <div className="w-full max-w-none px-4 sm:px-6 lg:px-8 pt-5 pb-8 space-y-7">
       {/* Welcome Banner */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-border-color">
         <div>

@@ -161,6 +161,35 @@ export const MeetingRoom = () => {
     }
   }, [activePoll, isHost, isPollOpen]);
 
+  // Keyboard shortcuts: M = mute/unmute, V = camera on/off, C = toggle chat
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      const tag = e.target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const key = e.key.toLowerCase();
+      if (key === 'm') {
+        e.preventDefault();
+        toggleAudio();
+      } else if (key === 'v') {
+        e.preventDefault();
+        toggleVideo();
+      } else if (key === 'c') {
+        e.preventDefault();
+        setIsChatOpen((prev) => {
+          const next = !prev;
+          if (next) {
+            setIsParticipantsOpen(false);
+            setIsPollOpen(false);
+          }
+          return next;
+        });
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [toggleAudio, toggleVideo]);
+
   const handleCopyLink = () => {
     const link = `${window.location.origin}/join/${meetingCode}`;
     navigator.clipboard.writeText(link);

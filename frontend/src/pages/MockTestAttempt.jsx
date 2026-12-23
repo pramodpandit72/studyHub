@@ -648,7 +648,7 @@ export const MockTestAttempt = () => {
   // ===================== 1. TEST INSTRUCTIONS & GUIDELINES MODE =====================
   if (mode === 'instructions') {
     return (
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-6">
+      <div className="w-full max-w-none px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
         <div className="flex items-center justify-between pb-3 border-b border-border-color">
           <Link
             to="/mock-tests"
@@ -898,7 +898,7 @@ export const MockTestAttempt = () => {
     const canResume = resumesRemaining > 0;
 
     return (
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full">
+      <div className="w-full max-w-none px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <div className="card p-6 sm:p-8 space-y-6 border-neutral-500 shadow-md">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-surface-100 dark:bg-surface-800 border border-border-color text-text-primary">
@@ -1025,7 +1025,7 @@ export const MockTestAttempt = () => {
     });
 
     return (
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 w-full space-y-6 sm:space-y-8">
+      <div className="w-full max-w-none px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
         <div className="flex items-center justify-between pb-4 border-b border-border-color">
           <Link
             to="/mock-tests"
@@ -1560,7 +1560,7 @@ export const MockTestAttempt = () => {
   });
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 w-full space-y-4 sm:space-y-5 pb-24 lg:pb-6">
+    <div className="w-full max-w-none px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-4 sm:space-y-5 pb-24 lg:pb-6">
       {showAwayBanner && (
         <div className="p-3.5 rounded-xl border border-amber-500/40 bg-amber-50/95 dark:bg-amber-950/40 text-xs text-amber-950 dark:text-amber-200 flex items-center justify-between gap-3 animate-in fade-in duration-200 shadow-sm ring-1 ring-amber-500/20">
           <div className="flex items-center gap-2">

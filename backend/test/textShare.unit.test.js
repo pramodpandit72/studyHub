@@ -203,4 +203,30 @@ describe('Temporary Text Sharing Service & API', () => {
       (err) => err.statusCode === 400
     );
   });
+
+  it('supports custom TTL options and burn-after-read self-destruct', async () => {
+    const created = await postJson('/api/share/create', {
+      content: 'One-time secret note',
+      ttl_minutes: 10,
+      burn_after_read: true,
+    });
+    assert.equal(created.status, 201);
+    assert.equal(created.data.ttl_minutes, 10);
+    assert.equal(created.data.burn_after_read, true);
+    assert.ok(created.data.expires_in_seconds <= 600);
+
+    const first = await postJson('/api/share/retrieve', { sharing_code: created.data.sharing_code });
+    assert.equal(first.status, 200);
+    assert.equal(first.data.content, 'One-time secret note');
+    assert.equal(first.data.burned, true);
+    assert.equal(__testHelpers.getActiveCount(), 0);
+
+    const second = await postJson('/api/share/retrieve', { sharing_code: created.data.sharing_code });
+    assert.equal(second.status, 410);
+
+    // Invalid TTL falls back safely to default (30 min)
+    const fallback = await postJson('/api/share/create', { content: 'Normal', ttl_minutes: 99999 });
+    assert.equal(fallback.status, 201);
+    assert.equal(fallback.data.ttl_minutes, 30);
+  });
 });

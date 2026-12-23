@@ -138,7 +138,7 @@ export const Attendance = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8 w-full space-y-6">
+    <div className="w-full max-w-none px-4 sm:px-6 lg:px-8 pt-5 pb-8 space-y-6">
       {/* Page Title */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-border-color">
         <div>

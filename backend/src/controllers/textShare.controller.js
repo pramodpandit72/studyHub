@@ -2,12 +2,17 @@ import { createShare, retrieveShare, deleteShare } from '../services/textShare.s
 
 export const createShareController = (req, res) => {
   try {
-    const result = createShare(req.body?.content);
+    const result = createShare(req.body?.content, {
+      ttlMinutes: req.body?.ttl_minutes,
+      burnAfterRead: req.body?.burn_after_read,
+    });
     return res.status(201).json({
       success: true,
       sharing_code: result.sharing_code,
       expires_at: result.expires_at,
       expires_in_seconds: result.expires_in_seconds,
+      ttl_minutes: result.ttl_minutes,
+      burn_after_read: result.burn_after_read,
       max_bytes: result.max_bytes,
       delete_token: result.delete_token,
     });
@@ -28,6 +33,7 @@ export const retrieveShareController = (req, res) => {
       success: true,
       content: result.content,
       expires_at: result.expires_at,
+      burned: Boolean(result.burned),
     });
   } catch (err) {
     const statusCode = err.statusCode || 500;

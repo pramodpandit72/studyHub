@@ -325,7 +325,7 @@ export const CreateMockTest = () => {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-8">
+    <div className="w-full max-w-none px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
       <SEO
         title="Create Mock Test — StudyHub"
         description="Design and publish custom government exam mock tests with flexible time limits, negative marking, custom options, and solutions."

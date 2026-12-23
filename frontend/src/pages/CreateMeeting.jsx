@@ -94,7 +94,7 @@ export const CreateMeeting = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8 w-full space-y-5">
+    <div className="w-full max-w-none px-4 sm:px-6 lg:px-8 pt-5 pb-8 space-y-5">
       {/* Top Bar */}
       <div className="flex items-center justify-between">
         <button

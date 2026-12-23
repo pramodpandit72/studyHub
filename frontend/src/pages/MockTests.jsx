@@ -155,8 +155,30 @@ export const MockTests = () => {
     [pastAttempts]
   );
 
+  // Analytics computed for the History tab (zero heavy chart libraries)
+  const trendAttempts = useMemo(
+    () => [...pastAttempts].slice(0, 8).reverse(),
+    [pastAttempts]
+  );
+
+  const categoryStats = useMemo(() => {
+    const map = {};
+    pastAttempts.forEach((a) => {
+      const cat = a.mockTest?.category || 'General';
+      if (!map[cat]) map[cat] = { category: cat, count: 0, totalPct: 0 };
+      map[cat].count += 1;
+      map[cat].totalPct += Number(a.percentage) || 0;
+    });
+    return Object.values(map)
+      .map((item) => ({
+        ...item,
+        avgPct: Math.round(item.totalPct / item.count),
+      }))
+      .sort((a, b) => b.avgPct - a.avgPct);
+  }, [pastAttempts]);
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 w-full space-y-6 sm:space-y-7">
+    <div className="w-full max-w-none px-4 sm:px-6 lg:px-8 pt-5 pb-8 space-y-6 sm:space-y-7">
       {/* Hero Exam Portal Banner */}
       <section className="image-card relative overflow-hidden rounded-2xl border border-emerald-800/30 dark:border-emerald-700/40 bg-[#053b2f] shadow-sm">
         <img
@@ -463,7 +485,107 @@ export const MockTests = () => {
               />
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-5">
+              {/* Inline SVG Performance Analytics Panel */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                {/* Score Trend SVG Line Chart */}
+                <div className="lg:col-span-7 card reading-surface rounded-xl p-5 border border-border-color">
+                  <div className="flex items-center justify-between mb-3">
+                    <div>
+                      <h3 className="text-sm font-bold text-text-primary">Score Trend</h3>
+                      <p className="text-[11px] text-text-secondary">
+                        Last {trendAttempts.length} {trendAttempts.length === 1 ? 'attempt' : 'attempts'} (%)
+                      </p>
+                    </div>
+                    {bestScore !== null && (
+                      <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 px-2.5 py-0.5 rounded-full">
+                        Peak: {bestScore}%
+                      </span>
+                    )}
+                  </div>
+                  <div className="w-full overflow-x-auto">
+                    <svg viewBox="0 0 420 140" className="w-full h-36" role="img" aria-label="Mock test score trend chart">
+                      {[0, 50, 100].map((v) => {
+                        const y = 112 - v * 0.9;
+                        return (
+                          <g key={v}>
+                            <line x1="30" y1={y} x2="405" y2={y} stroke="currentColor" strokeOpacity="0.12" strokeDasharray="3 3" />
+                            <text x="24" y={y + 4} textAnchor="end" fontSize="9" fill="currentColor" fillOpacity="0.5">
+                              {v}%
+                            </text>
+                          </g>
+                        );
+                      })}
+                      {(() => {
+                        const pts = trendAttempts.map((a, idx) => {
+                          const x = trendAttempts.length === 1
+                            ? 217
+                            : 44 + (idx * 348) / (trendAttempts.length - 1);
+                          const pct = Math.min(100, Math.max(0, Number(a.percentage) || 0));
+                          const y = 112 - pct * 0.9;
+                          return { x, y, pct };
+                        });
+                        const linePoints = pts.map((p) => `${p.x},${p.y}`).join(' ');
+                        const areaPath =
+                          pts.length > 1
+                            ? `M ${pts[0].x},112 L ${pts.map((p) => `${p.x},${p.y}`).join(' L ')} L ${pts[pts.length - 1].x},112 Z`
+                            : '';
+                        return (
+                          <>
+                            {areaPath && <path d={areaPath} fill="#10b981" fillOpacity="0.14" />}
+                            {pts.length > 1 && (
+                              <polyline
+                                points={linePoints}
+                                fill="none"
+                                stroke="#059669"
+                                strokeWidth="2.5"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                            )}
+                            {pts.map((p, i) => (
+                              <g key={i}>
+                                <circle cx={p.x} cy={p.y} r="4.5" fill="#059669" stroke="#ffffff" strokeWidth="1.5" />
+                                <text x={p.x} y={p.y - 9} textAnchor="middle" fontSize="9" fontWeight="700" fill="#047857">
+                                  {Math.round(p.pct)}%
+                                </text>
+                              </g>
+                            ))}
+                          </>
+                        );
+                      })()}
+                    </svg>
+                  </div>
+                </div>
+
+                {/* Category Average Breakdown */}
+                <div className="lg:col-span-5 card reading-surface rounded-xl p-5 border border-border-color space-y-3">
+                  <div>
+                    <h3 className="text-sm font-bold text-text-primary">Category Accuracy</h3>
+                    <p className="text-[11px] text-text-secondary">Average score by exam category</p>
+                  </div>
+                  <div className="space-y-3 pt-1">
+                    {categoryStats.map((cat) => (
+                      <div key={cat.category} className="space-y-1">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-semibold text-text-primary">{cat.category}</span>
+                          <span className="font-mono text-text-secondary">
+                            <strong className="text-text-primary">{cat.avgPct}%</strong> ({cat.count})
+                          </span>
+                        </div>
+                        <div className="h-2 w-full rounded-full bg-surface-100 dark:bg-surface-800 overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-emerald-600 to-teal-500 transition-all duration-300"
+                            style={{ width: `${Math.min(100, cat.avgPct)}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-3">
               {pastAttempts.map((attempt) => (
                 <div
                   key={attempt._id}
@@ -522,6 +644,7 @@ export const MockTests = () => {
                   </div>
                 </div>
               ))}
+              </div>
             </div>
           )}
         </div>

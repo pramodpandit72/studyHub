@@ -69,6 +69,39 @@ const userSchema = new mongoose.Schema({
   avatar: {
     type: String,
     default: '',
+    maxlength: [180000, 'Avatar image is too large'],
+  },
+  coverPreset: {
+    type: String,
+    enum: ['emerald', 'forest', 'teal', 'midnight', 'sage'],
+    default: 'emerald',
+  },
+  headline: {
+    type: String,
+    default: '',
+    trim: true,
+    maxlength: [120, 'Headline cannot exceed 120 characters'],
+  },
+  bio: {
+    type: String,
+    default: '',
+    trim: true,
+    maxlength: [600, 'About section cannot exceed 600 characters'],
+  },
+  location: {
+    type: String,
+    default: '',
+    trim: true,
+    maxlength: [100, 'Location cannot exceed 100 characters'],
+  },
+  skills: {
+    type: [String],
+    default: [],
+  },
+  socialLinks: {
+    github: { type: String, default: '', trim: true, maxlength: [200, 'URL too long'] },
+    linkedin: { type: String, default: '', trim: true, maxlength: [200, 'URL too long'] },
+    website: { type: String, default: '', trim: true, maxlength: [200, 'URL too long'] },
   },
   themePreference: {
     type: String,
@@ -111,7 +144,17 @@ userSchema.methods.toProfile = function () {
     studyOrPreparation: this.studyOrPreparation,
     institution: this.institution,
     experienceLevel: this.experienceLevel,
-    avatar: this.avatar,
+    avatar: this.avatar || '',
+    coverPreset: this.coverPreset || 'emerald',
+    headline: this.headline || '',
+    bio: this.bio || '',
+    location: this.location || '',
+    skills: Array.isArray(this.skills) ? this.skills : [],
+    socialLinks: {
+      github: this.socialLinks?.github || '',
+      linkedin: this.socialLinks?.linkedin || '',
+      website: this.socialLinks?.website || '',
+    },
     themePreference: this.themePreference,
     createdAt: this.createdAt,
   };

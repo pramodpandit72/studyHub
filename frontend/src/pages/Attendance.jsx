@@ -138,9 +138,9 @@ export const Attendance = () => {
   };
 
   return (
-    <div className="w-full max-w-none px-4 sm:px-6 lg:px-8 pt-5 pb-8 space-y-6">
+    <div className="profile-canvas flex-1 w-full max-w-none px-4 sm:px-6 lg:px-8 pt-5 pb-10 space-y-6 transition-colors">
       {/* Page Title */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-border-color">
+      <div className="profile-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-text-primary">
             {t('attendance.title')}

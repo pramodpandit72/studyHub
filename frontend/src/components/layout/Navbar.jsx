@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { UserAvatar } from '../common/UserAvatar';
 import {
   Video,
   Sun,
@@ -38,7 +39,7 @@ export const Navbar = () => {
 
   return (
     <nav className="sticky top-0 z-40 bg-white/95 dark:bg-[#1c1c1c]/95 backdrop-blur-md border-b border-border-color shadow-xs transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full max-w-none px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Brand */}
           <div className="flex items-center gap-6">
@@ -114,15 +115,19 @@ export const Navbar = () => {
                   className="flex items-center gap-2 hover:opacity-80 transition cursor-pointer"
                   title="View Profile"
                 >
-                  <div className="w-8 h-8 rounded-full bg-surface-200 dark:bg-surface-700 flex items-center justify-center text-xs font-semibold text-text-primary border border-border-color">
-                    {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
-                  </div>
+                  <UserAvatar
+                    src={user?.avatar}
+                    name={user?.name || user?.email?.split('@')[0]}
+                    singleInitial
+                    className="w-8 h-8 rounded-full bg-surface-200 dark:bg-surface-700 border border-border-color"
+                    textClassName="text-xs font-semibold text-text-primary"
+                  />
                   <div className="hidden xl:block text-left">
-                    <p className="text-xs font-semibold leading-none text-text-primary">
-                      {user?.name}
+                    <p className="text-xs font-semibold leading-none text-text-primary truncate max-w-[140px]">
+                      {user?.name?.trim() || user?.email?.split('@')[0] || 'User'}
                     </p>
                     <p className="text-[11px] text-text-secondary mt-0.5">
-                      {user?.role}
+                      {user?.role || 'Member'}
                     </p>
                   </div>
                 </Link>
@@ -175,12 +180,18 @@ export const Navbar = () => {
                 className="flex items-center gap-3 pb-3 border-b border-border-color mb-3 hover:opacity-80 transition cursor-pointer"
                 title="View Profile"
               >
-                <div className="w-9 h-9 rounded-full bg-surface-200 dark:bg-surface-700 flex items-center justify-center font-bold text-sm text-text-primary border border-border-color">
-                  {user?.name?.charAt(0).toUpperCase() || 'U'}
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-text-primary">{user?.name}</p>
-                  <p className="text-xs text-text-secondary">{user?.role} • {user?.email}</p>
+                <UserAvatar
+                  src={user?.avatar}
+                  name={user?.name || user?.email?.split('@')[0]}
+                  singleInitial
+                  className="w-9 h-9 rounded-full bg-surface-200 dark:bg-surface-700 border border-border-color"
+                  textClassName="font-bold text-sm text-text-primary"
+                />
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-text-primary truncate">
+                    {user?.name?.trim() || user?.email?.split('@')[0] || 'User'}
+                  </p>
+                  <p className="text-xs text-text-secondary truncate">{user?.role || 'Member'} • {user?.email}</p>
                 </div>
               </Link>
 

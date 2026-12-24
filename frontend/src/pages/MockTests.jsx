@@ -178,7 +178,7 @@ export const MockTests = () => {
   }, [pastAttempts]);
 
   return (
-    <div className="w-full max-w-none px-4 sm:px-6 lg:px-8 pt-5 pb-8 space-y-6 sm:space-y-7">
+    <div className="profile-canvas flex-1 w-full max-w-none px-4 sm:px-6 lg:px-8 pt-5 pb-10 space-y-6 sm:space-y-7 transition-colors">
       {/* Hero Exam Portal Banner */}
       <section className="image-card relative overflow-hidden rounded-2xl border border-emerald-800/30 dark:border-emerald-700/40 bg-[#053b2f] shadow-sm">
         <img

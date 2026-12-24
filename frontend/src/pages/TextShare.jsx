@@ -286,7 +286,7 @@ export const TextShare = () => {
   const receiverExpired = Boolean(retrieved) && receiverSecondsLeft === 0;
 
   return (
-    <div className="min-h-screen bg-surface-50 dark:bg-surface-900 py-8 sm:py-10 px-4 sm:px-6 lg:px-8 transition-colors">
+    <div className="profile-canvas flex-1 py-8 sm:py-10 px-4 sm:px-6 lg:px-8 transition-colors">
       <SEO
         title="Temporary Text Sharing — StudyHub"
         description="Share notes, paragraphs, and programming code temporarily using a unique 4-character code. No login required and no database storage."

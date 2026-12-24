@@ -82,7 +82,8 @@ export const Feedback = () => {
   };
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-8">
+    <div className="profile-canvas flex-1 w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-10 transition-colors">
+      <div className="max-w-3xl mx-auto">
       <SEO
         title="Feedback & Support — StudyHub"
         description="Share your feedback, report an issue, or suggest enhancements for the StudyHub meeting and learning platform."
@@ -100,7 +101,7 @@ export const Feedback = () => {
         </button>
       </div>
 
-      <div className="card shadow-sm border border-border-color">
+      <div className="profile-card p-6 sm:p-7">
         {/* Header */}
         <div className="pb-6 border-b border-border-color mb-6">
           <div className="flex items-center gap-2.5">
@@ -252,7 +253,7 @@ export const Feedback = () => {
 
       {/* Past Feedback History (for Authenticated Users) */}
       {isAuthenticated && pastFeedbacks.length > 0 && (
-        <div className="mt-8 card border border-border-color">
+        <div className="mt-8 profile-card p-6">
           <h2 className="text-sm font-bold text-text-primary mb-3 flex items-center gap-1.5">
             <Clock size={15} />
             <span>{t('feedback.previousTitle')}</span>
@@ -286,6 +287,7 @@ export const Feedback = () => {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 };

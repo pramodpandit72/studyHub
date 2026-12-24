@@ -9,7 +9,7 @@ export const Footer = () => {
 
   return (
     <footer className="border-t border-border-color bg-white dark:bg-[#1c1c1c] mt-auto transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div className="w-full max-w-none px-4 sm:px-6 lg:px-8 py-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Brand Column */}
           <div className="space-y-3 sm:col-span-2 lg:col-span-1">

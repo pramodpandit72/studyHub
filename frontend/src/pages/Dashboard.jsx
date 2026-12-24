@@ -86,10 +86,15 @@ export const Dashboard = () => {
 
   if (loading) return <PageLoader />;
 
+  const liveCount = upcomingMeetings.filter((m) => m.status === 'live').length;
+  const scheduledCount = upcomingMeetings.filter((m) => m.status === 'scheduled').length;
+  const completedCount = recentMeetings.length;
+  const totalShown = upcomingMeetings.length + completedCount;
+
   return (
-    <div className="w-full max-w-none px-4 sm:px-6 lg:px-8 pt-5 pb-8 space-y-7">
-      {/* Welcome Banner */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-border-color">
+    <div className="profile-canvas flex-1 w-full max-w-none px-4 sm:px-6 lg:px-8 pt-5 pb-10 space-y-6 transition-colors">
+      {/* Welcome Header Bar */}
+      <div className="profile-card p-5 sm:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-text-primary">
             {t('dashboard.welcome')}, {user?.name}
@@ -110,10 +115,42 @@ export const Dashboard = () => {
               maxLength={6}
               className="input-field text-xs sm:text-sm uppercase tracking-wider font-mono h-9 w-40 sm:w-48"
             />
-            <button type="submit" className="btn btn-primary btn-sm h-9">
+            <button type="submit" className="btn btn-primary btn-sm h-9 px-4">
               {t('dashboard.joinMeeting')}
             </button>
           </form>
+        </div>
+      </div>
+
+      {/* Subtle Quick Stats Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="stat-tile flex items-center justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-text-tertiary">Live Now</p>
+            <p className="text-xl font-extrabold text-text-primary mt-0.5 tabular-nums">{liveCount}</p>
+          </div>
+          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-500/15" aria-hidden="true" />
+        </div>
+        <div className="stat-tile flex items-center justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-text-tertiary">Upcoming</p>
+            <p className="text-xl font-extrabold text-text-primary mt-0.5 tabular-nums">{scheduledCount}</p>
+          </div>
+          <span className="w-2.5 h-2.5 rounded-full bg-teal-500 ring-4 ring-teal-500/15" aria-hidden="true" />
+        </div>
+        <div className="stat-tile flex items-center justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-text-tertiary">Recent Completed</p>
+            <p className="text-xl font-extrabold text-text-primary mt-0.5 tabular-nums">{completedCount}</p>
+          </div>
+          <span className="w-2.5 h-2.5 rounded-full bg-slate-500 ring-4 ring-slate-500/15" aria-hidden="true" />
+        </div>
+        <div className="stat-tile flex items-center justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-text-tertiary">Total Activity</p>
+            <p className="text-xl font-extrabold text-text-primary mt-0.5 tabular-nums">{totalShown}</p>
+          </div>
+          <span className="w-2.5 h-2.5 rounded-full bg-amber-500 ring-4 ring-amber-500/15" aria-hidden="true" />
         </div>
       </div>
 

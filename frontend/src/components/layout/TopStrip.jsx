@@ -14,7 +14,7 @@ export const TopStrip = () => {
 
   return (
     <div className="top-strip py-1 px-4 sm:px-6 lg:px-8 border-b">
-      <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 text-xs font-medium">
+      <div className="w-full max-w-none flex items-center justify-between gap-2 text-xs font-medium">
         <div className="flex items-center gap-2 min-w-0">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-300 shrink-0" aria-hidden="true" />
           <span className="tracking-wide truncate">

@@ -872,7 +872,7 @@ export const Profile = () => {
                   <input
                     id="link-website"
                     type="url"
-                    placeholder="https://yoursite.com"
+                    placeholder="https://yourwebsite.com"
                     value={linksDraft.website}
                     onChange={(e) => setLinksDraft((p) => ({ ...p, website: e.target.value }))}
                     className="input-field text-xs py-1.5 mt-1"
@@ -1014,7 +1014,7 @@ export const Profile = () => {
                   maxLength={MAX_BIO}
                   value={bioDraft}
                   onChange={(e) => setBioDraft(e.target.value)}
-                  placeholder="Example: Final-year B.Tech CSE student preparing for GATE and placements. Focused on DSA, DBMS, and full-stack web development."
+                  placeholder="Write a brief summary of your academic background, goals, and interests"
                   className="input-field text-sm resize-y"
                   autoFocus
                 />
@@ -1370,7 +1370,7 @@ export const Profile = () => {
                         value={formData.name}
                         onChange={handleChange}
                         className="input-field pl-10 text-sm"
-                        placeholder="Your Full Name"
+                        placeholder="Enter your full name"
                       />
                     </div>
                   </div>
@@ -1391,7 +1391,7 @@ export const Profile = () => {
                         value={formData.location}
                         onChange={handleChange}
                         className="input-field pl-10 text-sm"
-                        placeholder="e.g. Pune, India"
+                        placeholder="City, Country"
                       />
                     </div>
                   </div>
@@ -1409,7 +1409,7 @@ export const Profile = () => {
                     value={formData.headline}
                     onChange={handleChange}
                     className="input-field text-sm"
-                    placeholder="e.g. B.Tech CSE '26 • GATE Aspirant • Full-Stack Learner"
+                    placeholder="Add a headline about your role or study focus"
                   />
                   <p className="text-[11px] text-text-tertiary mt-1 text-right font-mono">
                     {formData.headline.length} / {MAX_HEADLINE}
@@ -1435,7 +1435,7 @@ export const Profile = () => {
                         value={formData.age}
                         onChange={handleChange}
                         className="input-field pl-10 text-sm"
-                        placeholder="e.g. 22"
+                        placeholder="Enter your age"
                       />
                     </div>
                   </div>
@@ -1455,7 +1455,7 @@ export const Profile = () => {
                         value={formData.mobile}
                         onChange={handleChange}
                         className="input-field pl-10 text-sm"
-                        placeholder="e.g. +91 98765 43210"
+                        placeholder="Enter your mobile number"
                       />
                     </div>
                   </div>
@@ -1562,7 +1562,7 @@ export const Profile = () => {
                         id="institution"
                         name="institution"
                         type="text"
-                        placeholder="e.g. IIT / University / Company"
+                        placeholder="School, college, or organization"
                         value={formData.institution}
                         onChange={handleChange}
                         className="input-field pl-10 text-sm"

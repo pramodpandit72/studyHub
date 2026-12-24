@@ -157,7 +157,7 @@ export const CreateMeeting = () => {
                 type="text"
                 required
                 maxLength={200}
-                placeholder="e.g. Science Class Discussion"
+                placeholder="Enter meeting title"
                 value={formData.title}
                 onChange={handleChange}
                 className="input-field text-sm"

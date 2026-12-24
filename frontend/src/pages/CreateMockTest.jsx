@@ -392,7 +392,7 @@ export const CreateMockTest = () => {
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g., SSC CGL Tier 1 Mock Test 2026 - Quantitative Aptitude & GS"
+                placeholder="Enter mock test title"
                 className="input text-sm w-full"
                 maxLength={200}
                 required

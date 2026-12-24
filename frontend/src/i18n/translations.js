@@ -103,7 +103,7 @@ export const translations = {
     dashboard: {
       welcome: 'Welcome back',
       classroom: 'StudyHub Classroom',
-      codePlaceholder: 'Meeting Code (e.g. 8F31KD)',
+      codePlaceholder: 'Enter meeting code',
       joinMeeting: 'Join Meeting',
       scheduleTitle: 'Schedule Meeting',
       scheduleDesc:
@@ -325,7 +325,7 @@ export const translations = {
     dashboard: {
       welcome: 'वापसी पर स्वागत है',
       classroom: 'StudyHub क्लासरूम',
-      codePlaceholder: 'मीटिंग कोड (जैसे 8F31KD)',
+      codePlaceholder: 'मीटिंग कोड दर्ज करें',
       joinMeeting: 'मीटिंग से जुड़ें',
       scheduleTitle: 'मीटिंग निर्धारित करें',
       scheduleDesc: 'भविष्य की तिथि और समय के लिए मीटिंग निर्धारित करें, या तुरंत मीटिंग शुरू करें।',

@@ -639,7 +639,7 @@ export const TextShare = () => {
                       setCodeInput(cleaned);
                       if (receiverError) setReceiverError('');
                     }}
-                    placeholder="A7K9"
+                    placeholder="Code"
                     maxLength={CODE_LENGTH}
                     autoComplete="off"
                     spellCheck={false}

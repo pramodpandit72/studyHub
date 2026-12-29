@@ -224,6 +224,22 @@ export const deleteMeeting = async (req, res) => {
   }
 };
 
+export const joinMeetingById = async (req, res) => {
+  try {
+    const meeting = await Meeting.findById(req.params.id);
+    if (!meeting) {
+      return sendError(res, 404, 'Meeting not found.');
+    }
+    req.params.code = meeting.meetingCode;
+    return joinMeeting(req, res);
+  } catch (error) {
+    if (error.name === 'CastError') {
+      return sendError(res, 400, 'Invalid meeting ID format.');
+    }
+    return sendError(res, 500, 'Failed to join meeting.');
+  }
+};
+
 export const joinMeeting = async (req, res) => {
   try {
     const meeting = await Meeting.findOne({ meetingCode: req.params.code.toUpperCase() });
@@ -241,6 +257,10 @@ export const joinMeeting = async (req, res) => {
     }
 
     const isUserHost = meeting.isHost(req.user._id);
+
+    if (!isUserHost && meeting.isRemoved?.(req.user._id)) {
+      return sendError(res, 403, 'You have been removed from this meeting and cannot rejoin.');
+    }
 
     // If host is joining a scheduled meeting, transition it to live
     if (isUserHost && meeting.status === 'scheduled') {
@@ -265,7 +285,7 @@ export const joinMeeting = async (req, res) => {
         meeting.waitingList.push({ user: req.user._id });
         await meeting.save();
       }
-      return sendSuccess(res, 200, 'Added to waiting room.', { waiting: true });
+      return sendSuccess(res, 200, 'Added to waiting room.', { waiting: true, meetingCode: meeting.meetingCode });
     }
 
     meeting.participants.push({
@@ -470,6 +490,12 @@ export const removeParticipant = async (req, res) => {
       const pId = p.user?._id || p.user;
       return pId && pId.toString() !== userId;
     });
+    if (!Array.isArray(meeting.removedUsers)) {
+      meeting.removedUsers = [];
+    }
+    if (!meeting.removedUsers.some((id) => id && id.toString() === userId)) {
+      meeting.removedUsers.push(userId);
+    }
     await meeting.save();
 
     return sendSuccess(res, 200, 'Participant removed.');

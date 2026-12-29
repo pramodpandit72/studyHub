@@ -38,7 +38,7 @@ const getFileTypeInfo = (file) => {
   return { category: 'file', label: 'FILE' };
 };
 
-export const ChatPanel = ({ isOpen, onClose, messages = [], onSendMessage, currentUserId }) => {
+export const ChatPanel = ({ isOpen, onClose, messages = [], onSendMessage, currentUserId, canChat = true }) => {
   const [text, setText] = useState('');
   const [selectedFile, setSelectedFile] = useState(null);
   const [fileError, setFileError] = useState('');
@@ -115,6 +115,7 @@ export const ChatPanel = ({ isOpen, onClose, messages = [], onSendMessage, curre
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (!canChat) return;
     if (!text.trim() && !selectedFile) return;
 
     onSendMessage({
@@ -359,9 +360,9 @@ export const ChatPanel = ({ isOpen, onClose, messages = [], onSendMessage, curre
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            disabled={isReadingFile}
-            className="p-2 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-100 dark:hover:bg-surface-800 transition shrink-0"
-            title="Attach file (Images, PDF, Word)"
+            disabled={!canChat || isReadingFile}
+            className="p-2 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-100 dark:hover:bg-surface-800 disabled:opacity-40 transition shrink-0"
+            title={canChat ? 'Attach file (Images, PDF, Word)' : 'Chat disabled by host'}
             aria-label="Attach file"
           >
             <Paperclip size={16} />
@@ -371,15 +372,16 @@ export const ChatPanel = ({ isOpen, onClose, messages = [], onSendMessage, curre
           <input
             type="text"
             value={text}
+            disabled={!canChat}
             onChange={(e) => setText(e.target.value)}
-            placeholder={selectedFile ? "Add a caption or send..." : "Type a message..."}
-            className="input-field text-xs py-2 bg-input text-input-foreground border border-border-color placeholder:text-placeholder flex-1 min-w-0"
+            placeholder={!canChat ? 'Chat is disabled by the host' : (selectedFile ? 'Add a caption or send...' : 'Type a message...')}
+            className="input-field text-xs py-2 bg-input text-input-foreground border border-border-color placeholder:text-placeholder disabled:opacity-60 flex-1 min-w-0"
           />
 
           {/* Send Button */}
           <button
             type="submit"
-            disabled={(!text.trim() && !selectedFile) || isReadingFile}
+            disabled={!canChat || (!text.trim() && !selectedFile) || isReadingFile}
             className="p-2 bg-emerald-700 hover:bg-emerald-800 text-white dark:bg-emerald-600 dark:hover:bg-emerald-500 dark:text-white rounded-lg disabled:opacity-40 transition shrink-0"
             aria-label="Send message"
           >

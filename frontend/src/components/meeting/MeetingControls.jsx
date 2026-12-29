@@ -15,6 +15,8 @@ export const MeetingControls = ({
   isVideoEnabled,
   isScreenSharing,
   screenShareAllowed = true,
+  canUnmute = true,
+  canEnableCamera = true,
   isChatOpen,
   isParticipantsOpen,
   isPollOpen,
@@ -60,12 +62,15 @@ export const MeetingControls = ({
         {/* Microphone */}
         <button
           onClick={onToggleAudio}
+          disabled={!canUnmute && !isAudioEnabled}
           className={`p-3 rounded-full transition shadow-xs border ${
-            isAudioEnabled
+            !canUnmute && !isAudioEnabled
+              ? 'bg-surface-100 text-text-tertiary border-border-color opacity-60 cursor-not-allowed dark:bg-surface-900'
+              : isAudioEnabled
               ? 'bg-surface-200 hover:bg-surface-300 text-text-primary border-border-color dark:bg-surface-800 dark:hover:bg-surface-700 dark:text-text-primary dark:border-border-color'
               : 'bg-red-600 text-white border-red-600 dark:bg-red-600 dark:text-white dark:border-red-500 ring-1 ring-red-500/20'
           }`}
-          title={isAudioEnabled ? 'Mute Microphone' : 'Unmute Microphone'}
+          title={!canUnmute && !isAudioEnabled ? 'Unmuting disabled by host' : (isAudioEnabled ? 'Mute Microphone' : 'Unmute Microphone')}
           aria-label={isAudioEnabled ? 'Mute Microphone' : 'Unmute Microphone'}
         >
           {isAudioEnabled ? <Mic size={20} /> : <MicOff size={20} />}
@@ -74,12 +79,15 @@ export const MeetingControls = ({
         {/* Camera */}
         <button
           onClick={onToggleVideo}
+          disabled={!canEnableCamera && !isVideoEnabled}
           className={`p-3 rounded-full transition shadow-xs border ${
-            isVideoEnabled
+            !canEnableCamera && !isVideoEnabled
+              ? 'bg-surface-100 text-text-tertiary border-border-color opacity-60 cursor-not-allowed dark:bg-surface-900'
+              : isVideoEnabled
               ? 'bg-surface-200 hover:bg-surface-300 text-text-primary border-border-color dark:bg-surface-800 dark:hover:bg-surface-700 dark:text-text-primary dark:border-border-color'
               : 'bg-red-600 text-white border-red-600 dark:bg-red-600 dark:text-white dark:border-red-500 ring-1 ring-red-500/20'
           }`}
-          title={isVideoEnabled ? 'Turn Off Camera' : 'Turn On Camera'}
+          title={!canEnableCamera && !isVideoEnabled ? 'Camera disabled by host' : (isVideoEnabled ? 'Turn Off Camera' : 'Turn On Camera')}
           aria-label={isVideoEnabled ? 'Turn Off Camera' : 'Turn On Camera'}
         >
           {isVideoEnabled ? <Video size={20} /> : <VideoOff size={20} />}

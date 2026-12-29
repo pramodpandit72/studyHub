@@ -35,6 +35,9 @@ export const useWebRTC = (roomId, meetingId, currentUser, callbacks = {}) => {
   const [isScreenSharing, setIsScreenSharing] = useState(false);
   const [screenStream, setScreenStream] = useState(null); // Local display MediaStream
   const [screenShareAllowed, setScreenShareAllowed] = useState(true);
+  const [canChat, setCanChat] = useState(true);
+  const [canUnmute, setCanUnmute] = useState(true);
+  const [canEnableCamera, setCanEnableCamera] = useState(true);
   const [activeScreenShare, setActiveScreenShare] = useState(null); // { socketId, user }
   const [unmuteRequest, setUnmuteRequest] = useState(null); // { hostName }
   const [participants, setParticipants] = useState([]);
@@ -62,6 +65,10 @@ export const useWebRTC = (roomId, meetingId, currentUser, callbacks = {}) => {
   const isScreenSharingRef = useRef(false);
   const isVideoEnabledRef = useRef(false);
   const isAudioEnabledRef = useRef(false);
+  const hasJoinedRoomRef = useRef(false);
+  const canUnmuteRef = useRef(true);
+  const canEnableCameraRef = useRef(true);
+  const canChatRef = useRef(true);
   const socketRef = useRef(null);
   const callbacksRef = useRef(callbacks);
   callbacksRef.current = callbacks;
@@ -69,6 +76,9 @@ export const useWebRTC = (roomId, meetingId, currentUser, callbacks = {}) => {
   isScreenSharingRef.current = isScreenSharing;
   isVideoEnabledRef.current = isVideoEnabled;
   isAudioEnabledRef.current = isAudioEnabled;
+  canUnmuteRef.current = canUnmute;
+  canEnableCameraRef.current = canEnableCamera;
+  canChatRef.current = canChat;
   screenStreamRef.current = screenStream;
 
   // Reliable Sender finders using Transceivers (handles null track states)
@@ -407,8 +417,21 @@ export const useWebRTC = (roomId, meetingId, currentUser, callbacks = {}) => {
         return null;
       }
 
+      const allowAudio = Boolean(withAudio) && canUnmuteRef.current;
+      const allowVideo = Boolean(withVideo) && canEnableCameraRef.current;
+
+      if (withAudio && !allowAudio) {
+        setMediaError('Unmuting is currently disabled by the host.');
+      }
+      if (withVideo && !allowVideo) {
+        setMediaError('Camera is currently disabled by the host.');
+      }
+      if (!allowVideo && !allowAudio) {
+        return null;
+      }
+
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: withVideo
+        video: allowVideo
           ? {
               width: { ideal: 1280 },
               height: { ideal: 720 },
@@ -416,26 +439,30 @@ export const useWebRTC = (roomId, meetingId, currentUser, callbacks = {}) => {
               facingMode: 'user',
             }
           : false,
-        audio: withAudio,
+        audio: allowAudio,
       });
 
       localStreamRef.current = stream;
       setLocalStream(stream);
 
-      if (withAudio) {
+      if (allowAudio) {
         const aTrack = stream.getAudioTracks()[0];
         audioTrackRef.current = aTrack || null;
         setIsAudioEnabled(true);
         isAudioEnabledRef.current = true;
-        socketRef.current?.emit('toggle-audio', { roomId, enabled: true });
+        if (hasJoinedRoomRef.current) {
+          socketRef.current?.emit('toggle-audio', { roomId, enabled: true });
+        }
       }
-      if (withVideo) {
+      if (allowVideo) {
         const vTrack = stream.getVideoTracks()[0];
         cameraTrackRef.current = vTrack || null;
         setIsVideoEnabled(true);
         isVideoEnabledRef.current = true;
         startCameraFrameCapture(stream);
-        socketRef.current?.emit('toggle-video', { roomId, enabled: true });
+        if (hasJoinedRoomRef.current) {
+          socketRef.current?.emit('toggle-video', { roomId, enabled: true });
+        }
       }
 
       // Add tracks to any existing peer connections
@@ -475,19 +502,60 @@ export const useWebRTC = (roomId, meetingId, currentUser, callbacks = {}) => {
     socketRef.current = socket;
 
     socket.on('connect', () => {
+      hasJoinedRoomRef.current = false;
       setConnectionStatus('connected');
+      // Send a single canonical identifier (meetingCode); server derives meetingId, roomId, and isHost.
       socket.emit('join-room', {
-        meetingId,
         meetingCode: roomId,
-        initialAudio: isAudioEnabledRef.current,
-        initialVideo: isVideoEnabledRef.current,
+        initialAudio: canUnmuteRef.current && isAudioEnabledRef.current,
+        initialVideo: canEnableCameraRef.current && isVideoEnabledRef.current,
       });
-      if (isVideoEnabledRef.current) {
-        socket.emit('toggle-video', { roomId, enabled: true });
+    });
+
+    socket.on('room-joined', ({ permissions, activeScreenSharer, isHost }) => {
+      hasJoinedRoomRef.current = true;
+      setConnectionStatus('connected');
+
+      const nextCanShare = isHost ? true : Boolean(permissions?.canShareScreen ?? true);
+      const nextCanChat = isHost ? true : Boolean(permissions?.canChat ?? true);
+      const nextCanUnmute = isHost ? true : Boolean(permissions?.canUnmute ?? true);
+      const nextCanCam = isHost ? true : Boolean(permissions?.canEnableCamera ?? true);
+
+      setScreenShareAllowed(nextCanShare);
+      setCanChat(nextCanChat);
+      setCanUnmute(nextCanUnmute);
+      setCanEnableCamera(nextCanCam);
+      canUnmuteRef.current = nextCanUnmute;
+      canEnableCameraRef.current = nextCanCam;
+      canChatRef.current = nextCanChat;
+
+      if (activeScreenSharer) {
+        setActiveScreenShare(activeScreenSharer);
       }
-      if (isAudioEnabledRef.current) {
-        socket.emit('toggle-audio', { roomId, enabled: true });
+
+      // Enforce permissions on media already started from the join preview
+      if (!nextCanUnmute && audioTrackRef.current && isAudioEnabledRef.current) {
+        audioTrackRef.current.enabled = false;
+        setIsAudioEnabled(false);
+        isAudioEnabledRef.current = false;
+        callbacksRef.current?.onMutedByHost?.();
       }
+      if (!nextCanCam && cameraTrackRef.current && isVideoEnabledRef.current) {
+        cameraTrackRef.current.stop();
+        if (localStreamRef.current) {
+          localStreamRef.current.removeTrack(cameraTrackRef.current);
+          setLocalStream(new MediaStream(localStreamRef.current.getTracks()));
+        }
+        cameraTrackRef.current = null;
+        stopCameraFrameCapture();
+        setIsVideoEnabled(false);
+        isVideoEnabledRef.current = false;
+        callbacksRef.current?.onCameraDisabledByHost?.();
+      }
+
+      // Sync current mic & camera state AFTER room-joined confirmation (including after reconnects)
+      socket.emit('toggle-audio', { roomId, enabled: nextCanUnmute && isAudioEnabledRef.current });
+      socket.emit('toggle-video', { roomId, enabled: nextCanCam && isVideoEnabledRef.current });
     });
 
     socket.on('connect_error', () => {
@@ -495,6 +563,7 @@ export const useWebRTC = (roomId, meetingId, currentUser, callbacks = {}) => {
     });
 
     socket.on('disconnect', () => {
+      hasJoinedRoomRef.current = false;
       setConnectionStatus('disconnected');
     });
 
@@ -507,8 +576,14 @@ export const useWebRTC = (roomId, meetingId, currentUser, callbacks = {}) => {
     socket.on('room-permissions', ({ permissions, activeScreenSharer, isHost }) => {
       if (isHost) {
         setScreenShareAllowed(true);
-      } else if (permissions?.canShareScreen !== undefined) {
-        setScreenShareAllowed(Boolean(permissions.canShareScreen));
+        setCanChat(true);
+        setCanUnmute(true);
+        setCanEnableCamera(true);
+      } else {
+        if (permissions?.canShareScreen !== undefined) setScreenShareAllowed(Boolean(permissions.canShareScreen));
+        if (permissions?.canChat !== undefined) setCanChat(Boolean(permissions.canChat));
+        if (permissions?.canUnmute !== undefined) setCanUnmute(Boolean(permissions.canUnmute));
+        if (permissions?.canEnableCamera !== undefined) setCanEnableCamera(Boolean(permissions.canEnableCamera));
       }
       if (activeScreenSharer) {
         setActiveScreenShare(activeScreenSharer);
@@ -522,9 +597,15 @@ export const useWebRTC = (roomId, meetingId, currentUser, callbacks = {}) => {
       const myId = currentUser?._id?.toString();
       const me = updatedParticipants?.find((p) => p.userId === myId);
       if (me) {
-        setScreenShareAllowed(Boolean(me.canShareScreen));
-      } else if (permissions?.canShareScreen !== undefined) {
-        setScreenShareAllowed(Boolean(permissions.canShareScreen));
+        if (me.canShareScreen !== undefined) setScreenShareAllowed(Boolean(me.canShareScreen));
+        if (me.canChat !== undefined) setCanChat(Boolean(me.canChat));
+        if (me.canUnmute !== undefined) setCanUnmute(Boolean(me.canUnmute));
+        if (me.canEnableCamera !== undefined) setCanEnableCamera(Boolean(me.canEnableCamera));
+      } else if (permissions) {
+        if (permissions.canShareScreen !== undefined) setScreenShareAllowed(Boolean(permissions.canShareScreen));
+        if (permissions.canChat !== undefined) setCanChat(Boolean(permissions.canChat));
+        if (permissions.canUnmute !== undefined) setCanUnmute(Boolean(permissions.canUnmute));
+        if (permissions.canEnableCamera !== undefined) setCanEnableCamera(Boolean(permissions.canEnableCamera));
       }
     });
 
@@ -768,6 +849,28 @@ export const useWebRTC = (roomId, meetingId, currentUser, callbacks = {}) => {
       callbacksRef.current?.onMutedByHost?.();
     });
 
+    // Force Camera Off from Host (client-side enforcement for P2P mesh)
+    socket.on('force-camera-off', () => {
+      if (cameraTrackRef.current) {
+        cameraTrackRef.current.stop();
+        if (localStreamRef.current) {
+          localStreamRef.current.removeTrack(cameraTrackRef.current);
+          setLocalStream(new MediaStream(localStreamRef.current.getTracks()));
+        }
+        cameraTrackRef.current = null;
+      }
+      stopCameraFrameCapture();
+      setIsVideoEnabled(false);
+      isVideoEnabledRef.current = false;
+      callbacksRef.current?.onCameraDisabledByHost?.();
+    });
+
+    socket.on('join-rejected', ({ message }) => {
+      setConnectionStatus('error');
+      setMediaError(message || 'Unable to join this meeting room.');
+      callbacksRef.current?.onJoinRejected?.(message || 'Unable to join this meeting room.');
+    });
+
     // Request Unmute from Host
     socket.on('unmute-requested', ({ hostName }) => {
       setUnmuteRequest({ hostName: hostName || 'The host' });
@@ -805,25 +908,21 @@ export const useWebRTC = (roomId, meetingId, currentUser, callbacks = {}) => {
 
     // Join room if already connected
     if (socket.connected) {
+      hasJoinedRoomRef.current = false;
       setConnectionStatus('connected');
       socket.emit('join-room', {
-        meetingId,
         meetingCode: roomId,
-        initialAudio: isAudioEnabledRef.current,
-        initialVideo: isVideoEnabledRef.current,
+        initialAudio: canUnmuteRef.current && isAudioEnabledRef.current,
+        initialVideo: canEnableCameraRef.current && isVideoEnabledRef.current,
       });
-      if (isVideoEnabledRef.current) {
-        socket.emit('toggle-video', { roomId, enabled: true });
-      }
-      if (isAudioEnabledRef.current) {
-        socket.emit('toggle-audio', { roomId, enabled: true });
-      }
     }
 
     return () => {
+      hasJoinedRoomRef.current = false;
       if (socketRef.current) {
         socketRef.current.emit('leave-room', { roomId, meetingId });
         socketRef.current.off('connect');
+        socketRef.current.off('room-joined');
         socketRef.current.off('disconnect');
         socketRef.current.off('connect_error');
         socketRef.current.off('room-participants');
@@ -856,6 +955,8 @@ export const useWebRTC = (roomId, meetingId, currentUser, callbacks = {}) => {
         socketRef.current.off('poll-result-published');
         socketRef.current.off('meeting-ended');
         socketRef.current.off('removed-from-meeting');
+        socketRef.current.off('force-camera-off');
+        socketRef.current.off('join-rejected');
         socketRef.current.off('error-message');
         socketRef.current.off('waiting-list-updated');
       }
@@ -884,9 +985,13 @@ export const useWebRTC = (roomId, meetingId, currentUser, callbacks = {}) => {
     };
   }, [roomId, meetingId, currentUser, createPeerConnection, closePeer, flushQueuedIceCandidates, renegotiateAllPeers, startCameraFrameCapture, stopCameraFrameCapture, stopScreenFrameCapture]);
 
-  // Toggle Microphone
+  // Toggle Microphone (client-side canUnmute check for P2P mesh)
   const toggleAudio = useCallback(async () => {
     try {
+      if (!isAudioEnabledRef.current && !canUnmute) {
+        setMediaError('Unmuting is currently disabled by the host.');
+        return;
+      }
       if (!audioTrackRef.current) {
         const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         const newTrack = audioStream.getAudioTracks()[0];
@@ -939,11 +1044,15 @@ export const useWebRTC = (roomId, meetingId, currentUser, callbacks = {}) => {
       console.warn('Microphone toggle failed:', err);
       setMediaError('Microphone permission denied or unavailable');
     }
-  }, [roomId, renegotiateAllPeers]);
+  }, [roomId, renegotiateAllPeers, canUnmute]);
 
   // Toggle Camera (Hardware release on turn-off, fresh acquire on turn-on)
   const toggleVideo = useCallback(async () => {
     try {
+      if (!isVideoEnabled && !canEnableCamera) {
+        setMediaError('Camera is currently disabled by the host.');
+        return;
+      }
       if (isVideoEnabled && cameraTrackRef.current) {
         // Stop hardware track completely to turn off camera LED light
         cameraTrackRef.current.stop();
@@ -1029,7 +1138,7 @@ export const useWebRTC = (roomId, meetingId, currentUser, callbacks = {}) => {
       console.warn('Camera toggle failed:', err);
       setMediaError('Camera permission denied or unavailable');
     }
-  }, [roomId, isVideoEnabled, renegotiateAllPeers, startCameraFrameCapture, stopCameraFrameCapture]);
+  }, [roomId, isVideoEnabled, renegotiateAllPeers, startCameraFrameCapture, stopCameraFrameCapture, canEnableCamera]);
 
   // Stop Screen Share
   const stopScreenShare = useCallback(async () => {
@@ -1150,13 +1259,17 @@ export const useWebRTC = (roomId, meetingId, currentUser, callbacks = {}) => {
     }
 
     if ((!textContent.trim() && !fileData) || !socketRef.current) return;
+    if (!canChat) {
+      setMediaError('Chat is currently disabled by the host.');
+      return;
+    }
 
     socketRef.current.emit('send-message', {
       roomId,
       message: textContent.trim(),
       file: fileData,
     });
-  }, [roomId]);
+  }, [roomId, canChat]);
 
   // Host Controls: Mute Participant
   const muteParticipant = useCallback((targetSocketId) => {
@@ -1242,6 +1355,9 @@ export const useWebRTC = (roomId, meetingId, currentUser, callbacks = {}) => {
     isVideoEnabled,
     isScreenSharing,
     screenShareAllowed,
+    canChat,
+    canUnmute,
+    canEnableCamera,
     activeScreenShare,
     unmuteRequest,
     connectionStatus,

@@ -76,6 +76,10 @@ const meetingSchema = new mongoose.Schema({
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     requestedAt: { type: Date, default: Date.now },
   }],
+  removedUsers: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+  }],
 }, {
   timestamps: true,
 });
@@ -99,6 +103,11 @@ meetingSchema.methods.isParticipant = function (userId) {
 
 meetingSchema.methods.getParticipantCount = function () {
   return this.participants.length;
+};
+
+meetingSchema.methods.isRemoved = function (userId) {
+  if (!userId || !Array.isArray(this.removedUsers)) return false;
+  return this.removedUsers.some((id) => id && id.toString() === userId.toString());
 };
 
 const Meeting = mongoose.model('Meeting', meetingSchema);

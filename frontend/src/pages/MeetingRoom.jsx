@@ -47,23 +47,76 @@ export const MeetingRoom = () => {
   const initialAudio = location.state?.initialAudio || false;
   const initialVideo = location.state?.initialVideo || false;
 
-  // Fetch meeting if not in location state
+  // Ensure REST join runs before socket join-room when entering directly by URL.
+  // If getById returns 403 for a non-participant, call POST /meetings/:id/join which
+  // enforces waiting room, removed-user blocks, status checks, and capacity.
   useEffect(() => {
-    if (!meeting && id) {
-      const load = async () => {
-        try {
-          const { data } = await meetingApi.getById(id);
-          setMeeting(data.data.meeting);
-        } catch (err) {
-          error('Failed to load meeting details.');
-          navigate('/meetings');
-        } finally {
-          setLoading(false);
+    if (!id || !user?._id) return;
+    let cancelled = false;
+
+    const loadAndEnsureJoined = async () => {
+      try {
+        let currentMeeting = meeting;
+        if (!currentMeeting) {
+          try {
+            const { data } = await meetingApi.getById(id);
+            currentMeeting = data?.data?.meeting;
+          } catch (getErr) {
+            if (getErr?.response?.status === 403) {
+              const joinRes = await meetingApi.joinById(id);
+              if (joinRes.data?.data?.waiting) {
+                const waitingCode = joinRes.data?.data?.meetingCode;
+                if (!cancelled) {
+                  error('Please wait in the waiting room for host approval.');
+                  navigate(waitingCode ? `/join/${waitingCode}` : '/meetings', { replace: true });
+                }
+                return;
+              }
+              currentMeeting = joinRes.data?.data?.meeting;
+            } else {
+              throw getErr;
+            }
+          }
         }
-      };
-      load();
+        if (!currentMeeting) throw new Error('Meeting not found.');
+
+        const isUserHost =
+          String(currentMeeting.host?._id || currentMeeting.host) === String(user._id);
+        const alreadyParticipant = Array.isArray(currentMeeting.participants) &&
+          currentMeeting.participants.some(
+            (p) => String(p.user?._id || p.user) === String(user._id)
+          );
+
+        if (!isUserHost && !alreadyParticipant && currentMeeting.meetingCode) {
+          const joinRes = await meetingApi.join(currentMeeting.meetingCode);
+          if (joinRes.data?.data?.waiting) {
+            if (!cancelled) navigate(`/join/${currentMeeting.meetingCode}`, { replace: true });
+            return;
+          }
+          currentMeeting = joinRes.data?.data?.meeting || currentMeeting;
+        }
+
+        if (!cancelled) setMeeting(currentMeeting);
+      } catch (err) {
+        if (!cancelled) {
+          error(err.response?.data?.message || 'Unable to join this meeting.');
+          navigate('/meetings', { replace: true });
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    if (!meeting) {
+      loadAndEnsureJoined();
+    } else {
+      setLoading(false);
     }
-  }, [id, meeting, navigate, error]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, user?._id, meeting, navigate, error]);
 
   const meetingCode = meeting?.meetingCode;
   const isHost = meeting?.host?._id === user?._id || meeting?.host === user?._id;
@@ -84,6 +137,9 @@ export const MeetingRoom = () => {
     isVideoEnabled,
     isScreenSharing,
     screenShareAllowed,
+    canChat,
+    canUnmute,
+    canEnableCamera,
     activeScreenShare,
     unmuteRequest,
     mediaError,
@@ -118,6 +174,13 @@ export const MeetingRoom = () => {
     },
     onMutedByHost: () => {
       error('You have been muted by the host.');
+    },
+    onCameraDisabledByHost: () => {
+      error('Camera has been disabled by the host.');
+    },
+    onJoinRejected: (reason) => {
+      error(reason || 'Unable to join this meeting room.');
+      navigate('/meetings', { replace: true });
     },
     onScreenShareRevoked: () => {
       error('Screen sharing was disabled or stopped by the host.');
@@ -556,6 +619,7 @@ export const MeetingRoom = () => {
           messages={messages}
           onSendMessage={sendMessage}
           currentUserId={user?._id}
+          canChat={isHost || canChat}
         />
 
         <ParticipantsPanel
@@ -607,6 +671,8 @@ export const MeetingRoom = () => {
         isVideoEnabled={isVideoEnabled}
         isScreenSharing={isScreenSharing}
         screenShareAllowed={screenShareAllowed}
+        canUnmute={isHost || canUnmute}
+        canEnableCamera={isHost || canEnableCamera}
         isChatOpen={isChatOpen}
         isParticipantsOpen={isParticipantsOpen}
         isPollOpen={isPollOpen}

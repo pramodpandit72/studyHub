@@ -8,6 +8,7 @@ export const meetingApi = {
   update: (id, data) => api.put(`/meetings/${id}`, data),
   delete: (id) => api.delete(`/meetings/${id}`),
   join: (code) => api.post(`/meetings/join/${code}`),
+  joinById: (id) => api.post(`/meetings/${id}/join`),
   leave: (id) => api.post(`/meetings/${id}/leave`),
   start: (id) => api.post(`/meetings/${id}/start`),
   end: (id) => api.post(`/meetings/${id}/end`),

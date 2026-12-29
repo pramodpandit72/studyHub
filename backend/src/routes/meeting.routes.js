@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import {
   createMeeting, getMeetings, getMeetingById, getMeetingByCode,
-  updateMeeting, deleteMeeting, joinMeeting, leaveMeeting,
+  updateMeeting, deleteMeeting, joinMeeting, joinMeetingById, leaveMeeting,
   startMeeting, endMeeting, getUpcoming, getHistory,
   admitParticipant, removeParticipant,
 } from '../controllers/meeting.controller.js';
@@ -19,6 +19,7 @@ router.get('/:id', protect, getMeetingById);
 router.put('/:id', protect, updateMeeting);
 router.delete('/:id', protect, deleteMeeting);
 router.post('/join/:code', protect, joinMeeting);
+router.post('/:id/join', protect, joinMeetingById);
 router.post('/:id/leave', protect, leaveMeeting);
 router.post('/:id/start', protect, startMeeting);
 router.post('/:id/end', protect, endMeeting);

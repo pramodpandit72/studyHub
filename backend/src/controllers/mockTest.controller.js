@@ -4,6 +4,26 @@ import { mockTestsSeedData } from '../seeds/mockTest.seed.js';
 import { rrbMockTestData } from '../seeds/rrbMockTest.data.js';
 import { sendSuccess, sendError } from '../utils/response.js';
 
+export const SUBMIT_GRACE_MS = 5000;
+
+export const computeServerRemainingSeconds = (session, now = Date.now()) => {
+  const maxSeconds = Math.max(1, (session?.durationMinutes || 15) * 60);
+  if (session?.deadline) {
+    const deadlineMs = new Date(session.deadline).getTime();
+    if (!Number.isNaN(deadlineMs)) {
+      return Math.min(maxSeconds, Math.max(0, Math.round((deadlineMs - now) / 1000)));
+    }
+  }
+  if (session?.startedAt) {
+    const startedMs = new Date(session.startedAt).getTime();
+    if (!Number.isNaN(startedMs)) {
+      const derivedDeadline = startedMs + maxSeconds * 1000;
+      return Math.min(maxSeconds, Math.max(0, Math.round((derivedDeadline - now) / 1000)));
+    }
+  }
+  return maxSeconds;
+};
+
 // Auto-seed mock tests if collection is empty
 const ensureMockTestsSeeded = async () => {
   try {
@@ -562,8 +582,16 @@ export const saveSessionAnswer = async (req, res) => {
     if (!session) return sendError(res, 404, 'No active test session found.');
 
     const now = Date.now();
-    if (!session.isPaused && session.deadline && new Date(session.deadline).getTime() < now) {
+    if (session.isPaused || session.status === 'interrupted') {
+      return sendError(res, 400, 'Cannot save answers while the test session is paused.');
+    }
+    if (session.deadline && new Date(session.deadline).getTime() < now) {
       return sendError(res, 400, 'Test time has expired. Cannot save further answers.');
+    }
+
+    const qIdx = Number(questionIndex);
+    if (!Number.isInteger(qIdx) || qIdx < 0) {
+      return sendError(res, 400, 'Invalid question index.');
     }
 
     if (!session.savedAnswers || typeof session.savedAnswers !== 'object') {
@@ -571,10 +599,14 @@ export const saveSessionAnswer = async (req, res) => {
     }
 
     if (selectedOption === null || selectedOption === -1 || selectedOption === undefined) {
-      delete session.savedAnswers[String(questionIndex)];
-      delete session.savedAnswers[questionIndex];
+      delete session.savedAnswers[String(qIdx)];
+      delete session.savedAnswers[qIdx];
     } else {
-      session.savedAnswers[String(questionIndex)] = Number(selectedOption);
+      const optIdx = Number(selectedOption);
+      if (!Number.isInteger(optIdx) || optIdx < 0) {
+        return sendError(res, 400, 'Invalid option index.');
+      }
+      session.savedAnswers[String(qIdx)] = optIdx;
     }
 
     if (currentQuestionIndex !== undefined) {
@@ -630,19 +662,32 @@ export const recordSessionActivity = async (req, res) => {
     } else if (type === 'fullscreen_exit') {
       session.fullscreenExitCount = (session.fullscreenExitCount || 0) + 1;
     } else if (type === 'session_interrupted') {
+      // Idempotency: if already paused with a preserved remaining time, do NOT overwrite it
+      // against the ticking wall-clock deadline!
+      if (
+        (session.isPaused || session.status === 'interrupted') &&
+        session.remainingSecondsAtPause !== undefined &&
+        session.remainingSecondsAtPause !== null
+      ) {
+        return sendSuccess(res, 200, 'Session is already paused.', {
+          tabSwitchCount: session.tabSwitchCount,
+          totalTimeAwaySeconds: session.totalTimeAwaySeconds,
+          fullscreenExitCount: session.fullscreenExitCount,
+          remainingSeconds: session.remainingSecondsAtPause,
+        });
+      }
+      const now = Date.now();
+      const serverRemaining = computeServerRemainingSeconds(session, now);
+      if (serverRemaining <= 0) {
+        return sendError(res, 400, 'Test time has already expired and cannot be paused.');
+      }
       session.status = 'interrupted';
       session.isPaused = true;
-      const pauseDate = new Date();
+      const pauseDate = new Date(now);
       session.pausedAt = pauseDate;
-      // Exactly 7 days resume window
-      session.pauseExpiresAt = new Date(pauseDate.getTime() + 7 * 24 * 60 * 60 * 1000);
-
-      if (req.body.remainingSeconds !== undefined && req.body.remainingSeconds !== null) {
-        session.remainingSecondsAtPause = Math.max(1, Math.round(Number(req.body.remainingSeconds)));
-      } else if (session.deadline) {
-        const diff = Math.max(1, Math.round((new Date(session.deadline).getTime() - Date.now()) / 1000));
-        session.remainingSecondsAtPause = diff;
-      }
+      // Exactly 7 days resume window; remaining time is ALWAYS derived from server deadline
+      session.pauseExpiresAt = new Date(now + 7 * 24 * 60 * 60 * 1000);
+      session.remainingSecondsAtPause = serverRemaining;
     }
 
     await session.save();
@@ -792,81 +837,66 @@ export const submitMockTest = async (req, res) => {
       status: { $in: ['in_progress', 'interrupted'] },
     }).sort({ createdAt: -1 });
 
-    // Idempotency check: if user already submitted this session
+    // Require an active session — repeat submits return the existing submitted/expired result
+    // and never create or re-grade a new attempt. Retakes must go through /session/start.
     if (!session) {
-      const alreadySubmitted = await MockTestAttempt.findOne({
+      const existingFinal = await MockTestAttempt.findOne({
         user: req.user._id,
         mockTest: test._id,
-        status: 'submitted',
+        status: { $in: ['submitted', 'expired'] },
       }).sort({ createdAt: -1 });
 
-      // If submitted very recently (within 5 seconds), return existing result
-      if (alreadySubmitted && (Date.now() - new Date(alreadySubmitted.submittedAt || alreadySubmitted.createdAt).getTime()) < 5000) {
+      if (existingFinal) {
         return sendSuccess(res, 200, 'Mock test already submitted.', {
-          attempt: alreadySubmitted,
+          attempt: existingFinal,
         });
       }
-    }
 
-    // Merge provided answers with session savedAnswers
-    const mergedAnswers = { ...(session?.savedAnswers || {}), ...answers };
-    const evaluation = evaluateTestAnswers(test, mergedAnswers);
+      return sendError(res, 400, 'No active test session found. Please start the test first.');
+    }
 
     const now = Date.now();
-    const actualTimeSpent = session?.startedAt
-      ? Math.max(1, Math.round((now - new Date(session.startedAt).getTime()) / 1000))
-      : (timeSpentSeconds || 60);
+    const isPausedSession = Boolean(session.isPaused || session.status === 'interrupted');
+    const deadlineMs = session.deadline
+      ? new Date(session.deadline).getTime()
+      : (session.startedAt ? new Date(session.startedAt).getTime() + (session.durationMinutes || 15) * 60 * 1000 : null);
+    const isLateSubmit = Boolean(!isPausedSession && deadlineMs && now > (deadlineMs + SUBMIT_GRACE_MS));
 
-    if (session) {
-      session.status = 'submitted';
-      session.submittedAt = new Date(now);
-      session.score = evaluation.score;
-      session.totalMarks = evaluation.totalMarks;
-      session.percentage = evaluation.percentage;
-      session.isPassed = evaluation.isPassed;
-      session.correctCount = evaluation.correctCount;
-      session.incorrectCount = evaluation.incorrectCount;
-      session.unattemptedCount = evaluation.unattemptedCount;
-      session.timeSpentSeconds = actualTimeSpent;
-      session.answers = evaluation.evaluatedAnswers;
-      session.activityEvents.push({
-        type: 'test_submitted',
-        timestamp: new Date(now),
-        details: 'Test officially submitted for final score evaluation',
-      });
-      await session.save();
-    } else {
-      // Create fresh submitted attempt
-      session = new MockTestAttempt({
-        user: req.user._id,
-        mockTest: test._id,
-        status: 'submitted',
-        startedAt: new Date(now - actualTimeSpent * 1000),
-        submittedAt: new Date(now),
-        score: evaluation.score,
-        totalMarks: evaluation.totalMarks,
-        percentage: evaluation.percentage,
-        isPassed: evaluation.isPassed,
-        correctCount: evaluation.correctCount,
-        incorrectCount: evaluation.incorrectCount,
-        unattemptedCount: evaluation.unattemptedCount,
-        timeSpentSeconds: actualTimeSpent,
-        answers: evaluation.evaluatedAnswers,
-        activityEvents: [
-          {
-            type: 'test_started',
-            timestamp: new Date(now - actualTimeSpent * 1000),
-            details: 'Test started',
-          },
-          {
-            type: 'test_submitted',
-            timestamp: new Date(now),
-            details: 'Test submitted for evaluation',
-          },
-        ],
-      });
-      await session.save();
-    }
+    // On late submit past deadline + grace window, score ONLY answers already saved on the server.
+    // While paused, also ignore any un-saved client answers submitted after pausing.
+    const safeClientAnswers = (answers && typeof answers === 'object' && !Array.isArray(answers)) ? answers : {};
+    const answersToGrade = (isLateSubmit || isPausedSession)
+      ? { ...(session.savedAnswers || {}) }
+      : { ...(session.savedAnswers || {}), ...safeClientAnswers };
+
+    const evaluation = evaluateTestAnswers(test, answersToGrade);
+
+    const maxDurationSeconds = (session.durationMinutes || test.durationMinutes || 15) * 60;
+    const effectiveEndMs = (isLateSubmit && deadlineMs) ? deadlineMs : now;
+    const actualTimeSpent = session.startedAt
+      ? Math.min(maxDurationSeconds, Math.max(1, Math.round((effectiveEndMs - new Date(session.startedAt).getTime()) / 1000)))
+      : Math.min(maxDurationSeconds, Math.max(1, Math.round(Number(timeSpentSeconds) || 60)));
+
+    session.status = isLateSubmit ? 'expired' : 'submitted';
+    session.isPaused = false;
+    session.submittedAt = new Date(effectiveEndMs);
+    session.score = evaluation.score;
+    session.totalMarks = evaluation.totalMarks;
+    session.percentage = evaluation.percentage;
+    session.isPassed = evaluation.isPassed;
+    session.correctCount = evaluation.correctCount;
+    session.incorrectCount = evaluation.incorrectCount;
+    session.unattemptedCount = evaluation.unattemptedCount;
+    session.timeSpentSeconds = actualTimeSpent;
+    session.answers = evaluation.evaluatedAnswers;
+    session.activityEvents.push({
+      type: isLateSubmit ? 'test_expired' : 'test_submitted',
+      timestamp: new Date(now),
+      details: isLateSubmit
+        ? 'Late submission past deadline grace window - graded using previously saved answers only'
+        : 'Test officially submitted for final score evaluation',
+    });
+    await session.save();
 
     return sendSuccess(res, 201, 'Mock test submitted successfully.', {
       attempt: {

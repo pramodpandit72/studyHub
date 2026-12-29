@@ -3,6 +3,7 @@ import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { mockTestApi } from '../services/mockTest.api';
 import { PageLoader } from '../components/common/Loader';
 import { useToast } from '../context/ToastContext';
+import { useTheme } from '../context/ThemeContext';
 import {
   Calendar,
   Clock,
@@ -31,6 +32,8 @@ import {
   BookmarkCheck,
   ChevronDown,
   ChevronUp,
+  Sun,
+  Moon,
 } from 'lucide-react';
 
 export const MockTestAttempt = () => {
@@ -39,6 +42,8 @@ export const MockTestAttempt = () => {
   const viewAttemptId = searchParams.get('viewAttempt');
   const navigate = useNavigate();
   const { success, error, info, warning } = useToast();
+  const { fontScale, setFontScale, theme, toggleTheme, readingMode, readingTheme } = useTheme();
+  const activeDisplayTheme = readingMode ? readingTheme : theme;
 
   const [mode, setMode] = useState('loading');
   const [test, setTest] = useState(null);
@@ -1645,6 +1650,47 @@ export const MockTestAttempt = () => {
         </div>
 
         <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+          {/* Fullscreen Accessibility Controls (TopStrip & Navbar are hidden in fullscreen) */}
+          {isFullscreen && (
+            <div className="flex items-center gap-1.5 mr-1">
+              <div
+                className="flex items-center gap-0.5 p-0.5 rounded-md border border-border-color bg-surface-100 dark:bg-surface-800"
+                role="group"
+                aria-label="Text size controls"
+              >
+                {[
+                  { id: 'sm', label: 'A-', title: 'Small text size' },
+                  { id: 'md', label: 'A', title: 'Default text size' },
+                  { id: 'lg', label: 'A+', title: 'Large text size' },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setFontScale(opt.id)}
+                    aria-pressed={fontScale === opt.id}
+                    title={opt.title}
+                    className={`px-1.5 py-1 rounded text-[11px] leading-none transition cursor-pointer ${
+                      fontScale === opt.id
+                        ? 'font-bold bg-emerald-700 text-white dark:bg-emerald-600'
+                        : 'text-text-secondary hover:text-text-primary'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label="Toggle light or dark mode"
+                title={activeDisplayTheme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+                className="p-1.5 rounded-md border border-border-color bg-surface-100 dark:bg-surface-800 text-text-secondary hover:text-text-primary transition cursor-pointer"
+              >
+                {activeDisplayTheme === 'light' ? <Moon size={14} /> : <Sun size={14} />}
+              </button>
+            </div>
+          )}
+
           {/* Prominent Fullscreen Mode Button */}
           <button
             type="button"

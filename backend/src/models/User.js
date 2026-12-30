@@ -66,6 +66,13 @@ const userSchema = new mongoose.Schema({
     default: 0,
     select: false,
   },
+  tokenVersion: {
+    type: Number,
+    default: 0,
+  },
+  passwordChangedAt: {
+    type: Date,
+  },
   avatar: {
     type: String,
     default: '',

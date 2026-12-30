@@ -6,13 +6,19 @@ import MockTest from '../src/models/MockTest.js';
 import MockTestAttempt from '../src/models/MockTestAttempt.js';
 import { rrbMockTestData } from '../src/seeds/rrbMockTest.data.js';
 
+const hasSeparateTestDb = Boolean(env.MONGO_TEST_URI && env.MONGO_TEST_URI.trim());
+
 describe('RRB TCS Style Full Mock Test Verification', () => {
   before(async () => {
-    await mongoose.connect(env.MONGO_URI, { dbName: 'studyhub' });
+    if (hasSeparateTestDb) {
+      await mongoose.connect(env.MONGO_TEST_URI, { dbName: 'studyhub_test' });
+    }
   });
 
   after(async () => {
-    await mongoose.disconnect();
+    if (mongoose.connection.readyState !== 0) {
+      await mongoose.disconnect();
+    }
   });
 
   test('1. RRB Mock Test seed data contains exactly 100 questions with 4 options each', () => {
@@ -32,9 +38,13 @@ describe('RRB TCS Style Full Mock Test Verification', () => {
     });
   });
 
-  test('2. RRB Mock Test exists in MongoDB database with 100 questions', async () => {
+  test('2. RRB Mock Test exists in separate test MongoDB database with 100 questions', async (t) => {
+    if (!hasSeparateTestDb) {
+      t.skip('MONGO_TEST_URI is not configured; skipping DB check to avoid touching .env database.');
+      return;
+    }
     const testDoc = await MockTest.findOne({ title: /RRB.*TCS.*Style/i });
-    assert.ok(testDoc, 'RRB Mock Test must exist in MongoDB');
+    assert.ok(testDoc, 'RRB Mock Test must exist in test MongoDB');
     assert.strictEqual(testDoc.category, 'Railway');
     assert.strictEqual(testDoc.durationMinutes, 90);
     assert.strictEqual(testDoc.totalMarks, 100);

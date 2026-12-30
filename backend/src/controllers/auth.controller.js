@@ -107,11 +107,15 @@ export const signup = async (req, res) => {
     });
 
     // Send 6-digit OTP to user's email via EmailJS
-    await emailService.sendSignupOtpEmail({
+    const mailResult = await emailService.sendSignupOtpEmail({
       toEmail: normalizedEmail,
       toName: name.trim(),
       otp,
     });
+    if (!mailResult?.sent) {
+      await SignupVerification.deleteMany({ email: normalizedEmail });
+      return sendError(res, 502, 'Could not send verification email. Please try again later.');
+    }
 
     const responseData = { sent: true, email: normalizedEmail };
     if (canExposeDevOtp()) {
@@ -159,11 +163,14 @@ export const resendSignupOtp = async (req, res) => {
     record.lastResendAt = new Date();
     await record.save();
 
-    await emailService.sendSignupOtpEmail({
+    const mailResult = await emailService.sendSignupOtpEmail({
       toEmail: normalizedEmail,
       toName: record.signupData.name,
       otp,
     });
+    if (!mailResult?.sent) {
+      return sendError(res, 502, 'Could not send verification email. Please try again later.');
+    }
 
     const responseData = { sent: true, email: normalizedEmail };
     if (canExposeDevOtp()) {
@@ -271,7 +278,7 @@ export const login = async (req, res) => {
       return sendError(res, 401, 'Invalid email or password.');
     }
 
-    const token = generateToken(user._id);
+    const token = generateToken(user._id, user.tokenVersion ?? 0);
 
     return sendSuccess(res, 200, 'Login successful.', {
       token,
@@ -322,11 +329,18 @@ export const forgotPassword = async (req, res) => {
     await user.save();
 
     // Send reset email via EmailJS
-    await emailService.sendPasswordResetEmail({
+    const mailResult = await emailService.sendPasswordResetEmail({
       toEmail: user.email,
       toName: user.name,
       resetCode,
     });
+    if (!mailResult?.sent) {
+      user.resetPasswordToken = undefined;
+      user.resetPasswordExpires = undefined;
+      user.resetPasswordAttempts = 0;
+      await user.save();
+      return sendError(res, 502, 'Could not send password reset email. Please try again later.');
+    }
 
     const responseData = { sent: true, email: user.email };
     if (canExposeDevOtp()) {
@@ -353,35 +367,32 @@ export const verifyResetCode = async (req, res) => {
     }
 
     const normalizedEmail = email.toLowerCase().trim();
+    const invalidResetMsg = 'Invalid or expired reset code.';
     const user = await User.findOne({ email: normalizedEmail }).select('+resetPasswordToken +resetPasswordExpires +resetPasswordAttempts');
 
-    if (!user) {
-      return sendError(res, 404, 'No account found with this email address.');
-    }
-
-    if (!user.resetPasswordToken || !user.resetPasswordExpires) {
-      return sendError(res, 400, 'No active password reset request found. Please request a new code.');
+    if (!user || !user.resetPasswordToken || !user.resetPasswordExpires) {
+      return sendError(res, 400, invalidResetMsg);
     }
 
     if (user.resetPasswordExpires < new Date()) {
       user.resetPasswordToken = undefined;
       user.resetPasswordExpires = undefined;
       await user.save();
-      return sendError(res, 400, 'The reset code has expired. Please request a new one.');
+      return sendError(res, 400, invalidResetMsg);
     }
 
     if (user.resetPasswordAttempts >= 5) {
       user.resetPasswordToken = undefined;
       user.resetPasswordExpires = undefined;
       await user.save();
-      return sendError(res, 429, 'Too many incorrect attempts. Please request a new reset code.');
+      return sendError(res, 400, invalidResetMsg);
     }
 
     const candidateHash = crypto.createHash('sha256').update(code.trim()).digest('hex');
     if (!hashesEqual(candidateHash, user.resetPasswordToken)) {
       user.resetPasswordAttempts += 1;
       await user.save();
-      return sendError(res, 400, 'Invalid reset code. Please check your email and try again.');
+      return sendError(res, 400, invalidResetMsg);
     }
 
     return sendSuccess(res, 200, 'Reset code verified successfully.');
@@ -412,42 +423,41 @@ export const resetPassword = async (req, res) => {
     }
 
     const normalizedEmail = email.toLowerCase().trim();
-    const user = await User.findOne({ email: normalizedEmail }).select('+password +resetPasswordToken +resetPasswordExpires +resetPasswordAttempts');
+    const invalidResetMsg = 'Invalid or expired reset code.';
+    const user = await User.findOne({ email: normalizedEmail }).select('+password +resetPasswordToken +resetPasswordExpires +resetPasswordAttempts +tokenVersion');
 
-    if (!user) {
-      return sendError(res, 404, 'No account found with this email address.');
-    }
-
-    if (!user.resetPasswordToken || !user.resetPasswordExpires) {
-      return sendError(res, 400, 'No active password reset request found. Please request a new code.');
+    if (!user || !user.resetPasswordToken || !user.resetPasswordExpires) {
+      return sendError(res, 400, invalidResetMsg);
     }
 
     if (user.resetPasswordExpires < new Date()) {
       user.resetPasswordToken = undefined;
       user.resetPasswordExpires = undefined;
       await user.save();
-      return sendError(res, 400, 'The reset code has expired. Please request a new one.');
+      return sendError(res, 400, invalidResetMsg);
     }
 
     if (user.resetPasswordAttempts >= 5) {
       user.resetPasswordToken = undefined;
       user.resetPasswordExpires = undefined;
       await user.save();
-      return sendError(res, 429, 'Too many incorrect attempts. Please request a new reset code.');
+      return sendError(res, 400, invalidResetMsg);
     }
 
     const candidateHash = crypto.createHash('sha256').update(code.trim()).digest('hex');
     if (!hashesEqual(candidateHash, user.resetPasswordToken)) {
       user.resetPasswordAttempts += 1;
       await user.save();
-      return sendError(res, 400, 'Invalid reset code. Please check your email and try again.');
+      return sendError(res, 400, invalidResetMsg);
     }
 
-    // Set new password (will be hashed in User pre-save hook)
+    // Set new password (hashed in User pre-save hook) and invalidate all previously issued tokens
     user.password = newPassword;
     user.resetPasswordToken = undefined;
     user.resetPasswordExpires = undefined;
     user.resetPasswordAttempts = 0;
+    user.passwordChangedAt = new Date();
+    user.tokenVersion = (user.tokenVersion ?? 0) + 1;
     await user.save();
 
     return sendSuccess(res, 200, 'Password updated successfully. You can now log in with your new password.');

@@ -18,6 +18,7 @@ const resolvedJwtSecret = rawJwtSecret || crypto.randomBytes(48).toString('hex')
 const env = {
   PORT: process.env.PORT || 5000,
   MONGO_URI: process.env.MONGO_URI || 'mongodb://localhost:27017/studyhub',
+  MONGO_TEST_URI: process.env.MONGO_TEST_URI || '',
   JWT_SECRET: resolvedJwtSecret,
   CLIENT_URL: process.env.CLIENT_URL || 'http://localhost:5173',
   NODE_ENV: nodeEnv,

@@ -24,6 +24,12 @@ export const protect = async (req, res, next) => {
       return sendError(res, 401, 'User not found.');
     }
 
+    const tokenVersion = decoded.tv ?? 0;
+    const currentVersion = user.tokenVersion ?? 0;
+    if (tokenVersion !== currentVersion) {
+      return sendError(res, 401, 'Session expired due to password change. Please login again.');
+    }
+
     req.user = user;
     next();
   } catch (error) {
@@ -50,7 +56,7 @@ export const optionalAuth = async (req, res, next) => {
       try {
         const decoded = jwt.verify(token, env.JWT_SECRET);
         const user = await User.findById(decoded.id).select('-password');
-        if (user) {
+        if (user && (decoded.tv ?? 0) === (user.tokenVersion ?? 0)) {
           req.user = user;
         }
       } catch {
@@ -63,8 +69,8 @@ export const optionalAuth = async (req, res, next) => {
   }
 };
 
-export const generateToken = (userId) => {
-  return jwt.sign({ id: userId }, env.JWT_SECRET, {
+export const generateToken = (userId, tokenVersion = 0) => {
+  return jwt.sign({ id: userId, tv: tokenVersion }, env.JWT_SECRET, {
     expiresIn: env.JWT_EXPIRES_IN,
   });
 };

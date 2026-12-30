@@ -70,6 +70,7 @@ const meetingSchema = new mongoose.Schema({
   participants: [{
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     joinedAt: { type: Date, default: Date.now },
+    leftAt: { type: Date },
     role: { type: String, enum: ['host', 'participant'], default: 'participant' },
   }],
   waitingList: [{
@@ -102,7 +103,7 @@ meetingSchema.methods.isParticipant = function (userId) {
 };
 
 meetingSchema.methods.getParticipantCount = function () {
-  return this.participants.length;
+  return this.participants.filter((p) => !p.leftAt).length;
 };
 
 meetingSchema.methods.isRemoved = function (userId) {

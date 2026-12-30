@@ -97,6 +97,9 @@ export const setupMeetingSocket = (io, deps = {}) => {
         const decoded = jwt.verify(token, env.JWT_SECRET);
         const user = await UserModel.findById(decoded.id).select('-password').lean();
         if (!user) return next(new Error('User not found'));
+        if ((decoded.tv ?? 0) !== (user.tokenVersion ?? 0)) {
+          return next(new Error('Authentication failed'));
+        }
 
         socket.user = user;
         next();

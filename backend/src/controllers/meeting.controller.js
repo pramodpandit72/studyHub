@@ -271,7 +271,12 @@ export const joinMeeting = async (req, res) => {
       await meeting.save();
     }
 
-    if (meeting.isParticipant(req.user._id)) {
+    const existingParticipant = meeting.participants.find((p) => {
+      const pId = p.user?._id || p.user;
+      return pId && pId.toString() === req.user._id.toString();
+    });
+
+    if (existingParticipant && !existingParticipant.leftAt) {
       await meeting.populate('host', 'name role');
       await meeting.populate('participants.user', 'name role');
       await attendanceService.recordJoin(meeting._id, req.user._id);
@@ -282,7 +287,7 @@ export const joinMeeting = async (req, res) => {
       return sendError(res, 400, 'Meeting is full.');
     }
 
-    if (meeting.waitingRoom && !isUserHost) {
+    if (meeting.waitingRoom && !isUserHost && !existingParticipant) {
       if (!meeting.waitingList.some(w => w.user.toString() === req.user._id.toString())) {
         meeting.waitingList.push({ user: req.user._id });
         await meeting.save();
@@ -290,10 +295,15 @@ export const joinMeeting = async (req, res) => {
       return sendSuccess(res, 200, 'Added to waiting room.', { waiting: true, meetingCode: meeting.meetingCode });
     }
 
-    meeting.participants.push({
-      user: req.user._id,
-      role: isUserHost ? 'host' : 'participant',
-    });
+    if (existingParticipant) {
+      existingParticipant.leftAt = undefined;
+      existingParticipant.joinedAt = new Date();
+    } else {
+      meeting.participants.push({
+        user: req.user._id,
+        role: isUserHost ? 'host' : 'participant',
+      });
+    }
 
     if (meeting.status === 'scheduled') {
       meeting.status = 'live';
@@ -320,14 +330,15 @@ export const leaveMeeting = async (req, res) => {
       return sendError(res, 404, 'Meeting not found.');
     }
 
-    meeting.participants = meeting.participants.filter(
-      p => {
-        const pId = p.user?._id || p.user;
-        return pId && pId.toString() !== req.user._id.toString();
-      }
-    );
-
-    await meeting.save();
+    // Keep participant record with leftAt set so meeting remains in the user's history
+    const participantEntry = meeting.participants.find((p) => {
+      const pId = p.user?._id || p.user;
+      return pId && pId.toString() === req.user._id.toString();
+    });
+    if (participantEntry) {
+      participantEntry.leftAt = new Date();
+      await meeting.save();
+    }
     await attendanceService.recordLeave(meeting._id, req.user._id);
 
     return sendSuccess(res, 200, 'Left meeting successfully.');

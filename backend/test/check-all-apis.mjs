@@ -22,7 +22,10 @@ const runComprehensiveApiChecks = async () => {
   console.log('       STUDYHUB COMPLETE 100% API ENDPOINT AUDIT & CHECKER      ');
   console.log('================================================================');
 
-  await mongoose.connect(env.MONGO_URI, { dbName: 'studyhub' });
+  if (!env.MONGO_TEST_URI || !env.MONGO_TEST_URI.trim()) {
+    throw new Error('MONGO_TEST_URI is required for API audit tests so the live .env database is never modified.');
+  }
+  await mongoose.connect(env.MONGO_TEST_URI, { dbName: 'studyhub_test' });
   console.log(`[DB] Connected to MongoDB: ${mongoose.connection.name}`);
 
   server = http.createServer(app);

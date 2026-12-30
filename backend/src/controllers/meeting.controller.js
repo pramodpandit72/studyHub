@@ -1,4 +1,6 @@
+import crypto from 'crypto';
 import Meeting from '../models/Meeting.js';
+import env from '../config/env.js';
 import Attendance from '../models/Attendance.js';
 import mongoose from 'mongoose';
 import meetingService from '../services/meeting.service.js';
@@ -501,5 +503,77 @@ export const removeParticipant = async (req, res) => {
     return sendSuccess(res, 200, 'Participant removed.');
   } catch (error) {
     return sendError(res, 500, 'Failed to remove participant.');
+  }
+};
+
+const DEFAULT_STUN_SERVERS = [
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun1.l.google.com:19302' },
+  { urls: 'stun:stun.cloudflare.com:3478' },
+];
+
+export const buildTurnIceServers = (cfg = env, nowSeconds = Math.floor(Date.now() / 1000)) => {
+  const iceServers = [...DEFAULT_STUN_SERVERS];
+  const turnUrls = (cfg.TURN_URLS || '')
+    .split(',')
+    .map((u) => u.trim())
+    .filter(Boolean);
+
+  if (turnUrls.length > 0 && cfg.TURN_SECRET) {
+    const ttl = Math.min(Math.max(Number(cfg.TURN_TTL_SECONDS) || 3600, 60), 86400);
+    const expiresAt = nowSeconds + ttl;
+    const username = `${expiresAt}:studyhub`;
+    const credential = crypto
+      .createHmac('sha1', cfg.TURN_SECRET)
+      .update(username)
+      .digest('base64');
+
+    iceServers.push({ urls: turnUrls, username, credential });
+    return { iceServers, ttl, provider: 'coturn-hmac', expiresAt };
+  }
+
+  if (turnUrls.length > 0 && cfg.TURN_USERNAME && cfg.TURN_CREDENTIAL) {
+    const ttl = 3600;
+    iceServers.push({
+      urls: turnUrls,
+      username: cfg.TURN_USERNAME,
+      credential: cfg.TURN_CREDENTIAL,
+    });
+    return { iceServers, ttl, provider: 'static-turn', expiresAt: nowSeconds + ttl };
+  }
+
+  return { iceServers, ttl: 0, provider: 'stun-only', expiresAt: null };
+};
+
+export const getTurnCredentials = async (req, res) => {
+  try {
+    // Option 1: Metered TURN REST API (issues short-lived ephemeral credentials per user)
+    if (env.METERED_DOMAIN && env.METERED_API_KEY) {
+      const apiUrl = `https://${env.METERED_DOMAIN.replace(/^https?:\/\//, '').replace(/\/+$/, '')}/api/v1/turn/credentials?apiKey=${encodeURIComponent(env.METERED_API_KEY)}`;
+      const response = await fetch(apiUrl, { signal: AbortSignal.timeout(5000) });
+      if (response.ok) {
+        const meteredServers = await response.json();
+        if (Array.isArray(meteredServers) && meteredServers.length > 0) {
+          return sendSuccess(res, 200, 'TURN credentials issued.', {
+            iceServers: [...DEFAULT_STUN_SERVERS, ...meteredServers],
+            ttl: env.TURN_TTL_SECONDS,
+            provider: 'metered',
+          });
+        }
+      }
+      console.warn('Metered TURN fetch failed, falling back to configured TURN/STUN.');
+    }
+
+    // Option 2: Self-hosted coturn time-limited HMAC secret OR static TURN OR STUN-only fallback
+    const result = buildTurnIceServers(env);
+    return sendSuccess(res, 200, 'ICE servers retrieved.', result);
+  } catch (error) {
+    console.warn('TURN credentials error, falling back to STUN:', error.message);
+    return sendSuccess(res, 200, 'ICE servers retrieved (STUN fallback).', {
+      iceServers: DEFAULT_STUN_SERVERS,
+      ttl: 0,
+      provider: 'stun-only',
+      expiresAt: null,
+    });
   }
 };

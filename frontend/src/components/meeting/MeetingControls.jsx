@@ -14,6 +14,7 @@ export const MeetingControls = ({
   isAudioEnabled,
   isVideoEnabled,
   isScreenSharing,
+  isScreenShareSupported = true,
   screenShareAllowed = true,
   canUnmute = true,
   canEnableCamera = true,
@@ -34,8 +35,17 @@ export const MeetingControls = ({
   onEndMeeting,
 }) => {
   const canShareScreen = isHost || screenShareAllowed;
+  const screenShareDisabled = !isScreenSharing && (!isScreenShareSupported || !canShareScreen);
+  const screenShareTitle = isScreenSharing
+    ? 'Stop Screen Share'
+    : !isScreenShareSupported
+    ? 'Screen sharing is not supported on this browser or device.'
+    : canShareScreen
+    ? 'Share Screen (Allowed)'
+    : 'Screen Sharing: Not Allowed';
 
   return (
+    <>
     <div className="flex items-center justify-between px-4 sm:px-6 py-3 bg-surface-50 dark:bg-surface-900 border-t border-border-color text-text-primary z-20">
       {/* Left: Meeting Status Indicator & Participant Screen Share Permission */}
       <div className="hidden sm:flex items-center gap-3 text-xs text-text-secondary">
@@ -96,21 +106,16 @@ export const MeetingControls = ({
         {/* Screen Share */}
         <button
           onClick={onToggleScreenShare}
+          disabled={screenShareDisabled}
           className={`p-3 rounded-full transition shadow-xs border ${
             isScreenSharing
               ? 'bg-emerald-700 text-white border-emerald-700 dark:bg-emerald-600 dark:text-white dark:border-emerald-500'
-              : !canShareScreen
+              : screenShareDisabled
               ? 'bg-surface-100 text-text-tertiary border-border-color opacity-60 cursor-not-allowed dark:bg-surface-900 dark:text-text-tertiary'
               : 'bg-surface-200 hover:bg-surface-300 text-text-primary border-border-color dark:bg-surface-800 dark:hover:bg-surface-700 dark:text-text-primary dark:border-border-color'
           }`}
-          title={
-            isScreenSharing
-              ? 'Stop Screen Share'
-              : canShareScreen
-              ? 'Share Screen (Allowed)'
-              : 'Screen Sharing: Not Allowed'
-          }
-          aria-label={isScreenSharing ? 'Stop Screen Share' : 'Share Screen'}
+          title={screenShareTitle}
+          aria-label={screenShareTitle}
         >
           <MonitorUp size={20} />
         </button>
@@ -195,10 +200,18 @@ export const MeetingControls = ({
         )}
       </div>
 
-      {/* Right spacer */}
+      {/* Right spacer / unsupported screen-share note */}
       <div className="hidden sm:block text-xs text-text-secondary dark:text-neutral-400">
-        StudyHub Call
+        {!isScreenShareSupported
+          ? 'Screen share unsupported on this browser'
+          : 'StudyHub Call'}
       </div>
     </div>
+    {!isScreenShareSupported && (
+      <p className="sm:hidden px-4 pb-2 -mt-1 text-center text-[11px] text-text-secondary bg-surface-50 dark:bg-surface-900">
+        Screen sharing is not supported on this browser or device.
+      </p>
+    )}
+  </>
   );
 };

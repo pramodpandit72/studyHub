@@ -129,6 +129,8 @@ export const MeetingRoom = () => {
     remoteStreams,
     remoteFrames,
     remoteScreenShareFrame,
+    peerStates,
+    retryPeer,
     participants,
     messages,
     waitingList,
@@ -136,6 +138,7 @@ export const MeetingRoom = () => {
     isAudioEnabled,
     isVideoEnabled,
     isScreenSharing,
+    isScreenShareSupported,
     screenShareAllowed,
     canChat,
     canUnmute,
@@ -192,8 +195,16 @@ export const MeetingRoom = () => {
     if (isScreenSharing) {
       stopScreenShare();
     } else {
+      if (!isScreenShareSupported) {
+        error('Screen sharing is not supported on this browser or device.');
+        return;
+      }
       if (!isHost && !screenShareAllowed) {
         error('Screen sharing is not permitted by the host.');
+        return;
+      }
+      if (activeScreenShare?.socketId && activeScreenShare.socketId !== socketId) {
+        error(`${activeScreenShare.name || 'Another participant'} is already sharing their screen.`);
         return;
       }
       await startScreenShare();
@@ -487,6 +498,8 @@ export const MeetingRoom = () => {
                       isHost={
                         participants.find((p) => p.socketId === activeScreenShare.socketId)?.isHost || false
                       }
+                      connectionState={peerStates?.[activeScreenShare.socketId] || 'connected'}
+                      onRetry={() => retryPeer(activeScreenShare.socketId)}
                     />
                     {/* Top presentation label */}
                     <div className="absolute top-3 left-3 flex items-center gap-2 z-20">
@@ -542,6 +555,8 @@ export const MeetingRoom = () => {
                         isVideoEnabled={participant.video || false}
                         isLocal={false}
                         isHost={participant.isHost || participant.role === 'host' || participant.role === 'Teacher'}
+                        connectionState={peerStates?.[participant.socketId] || 'connected'}
+                        onRetry={() => retryPeer(participant.socketId)}
                       />
                     </div>
                   ))}
@@ -603,6 +618,8 @@ export const MeetingRoom = () => {
                           participant.role === 'host' ||
                           participant.role === 'Teacher'
                         }
+                        connectionState={peerStates?.[participant.socketId] || 'connected'}
+                        onRetry={() => retryPeer(participant.socketId)}
                       />
                     </div>
                   ))}
@@ -670,6 +687,7 @@ export const MeetingRoom = () => {
         isAudioEnabled={isAudioEnabled}
         isVideoEnabled={isVideoEnabled}
         isScreenSharing={isScreenSharing}
+        isScreenShareSupported={isScreenShareSupported}
         screenShareAllowed={screenShareAllowed}
         canUnmute={isHost || canUnmute}
         canEnableCamera={isHost || canEnableCamera}

@@ -562,19 +562,9 @@ export const setupMeetingSocket = (io, deps = {}) => {
       socket.to(room.roomId).emit('participant-video-toggle', { socketId: socket.id, enabled: wantOn });
     });
 
-    // Screen Share Events
-    safeOn('screen-share-started', ({ roomId }) => {
-      const room = resolveAuthorizedRoom(roomId);
-      if (!room) return;
-      const participant = room.participants.get(socket.id);
-      if (!participant) return;
-
-      if (!participant.isHost && !participant.canShareScreen) {
-        socket.emit('screen-share-denied', { message: 'Screen sharing is not permitted by host.' });
-        return;
-      }
-
-      room.activeScreenSharer = {
+    // Screen Share Events (strict single-presenter lock enforced on server)
+    const grantScreenShare = (room, participant) => {
+      const sharer = {
         socketId: socket.id,
         userId: userIdStr,
         name: userName,
@@ -585,17 +575,43 @@ export const setupMeetingSocket = (io, deps = {}) => {
           role: socket.user.role,
         },
       };
+      room.activeScreenSharer = sharer;
+      socket.emit('screen-share-approved', { roomId: room.roomId, socketId: socket.id });
+      io.to(room.roomId).emit('screen-share-started', sharer);
+    };
 
-      io.to(room.roomId).emit('screen-share-started', {
-        socketId: socket.id,
-        userId: userIdStr,
-        name: userName,
-        user: {
-          _id: userIdStr,
-          name: userName,
-          role: socket.user.role,
-        },
-      });
+    const denyScreenShareIfBlocked = (room, participant) => {
+      if (!participant.isHost && !participant.canShareScreen) {
+        socket.emit('screen-share-denied', { message: 'Screen sharing is not permitted by host.' });
+        return true;
+      }
+      if (room.activeScreenSharer && room.activeScreenSharer.socketId !== socket.id) {
+        const sharerName = room.activeScreenSharer.name || 'Another participant';
+        socket.emit('screen-share-denied', {
+          message: `${sharerName} is currently sharing their screen. Only one presenter is allowed at a time.`,
+        });
+        return true;
+      }
+      return false;
+    };
+
+    safeOn('request-screen-share', ({ roomId }) => {
+      const room = resolveAuthorizedRoom(roomId);
+      if (!room) return;
+      const participant = room.participants.get(socket.id);
+      if (!participant) return;
+      if (denyScreenShareIfBlocked(room, participant)) return;
+      grantScreenShare(room, participant);
+    });
+
+    safeOn('screen-share-started', ({ roomId }) => {
+      const room = resolveAuthorizedRoom(roomId);
+      if (!room) return;
+      const participant = room.participants.get(socket.id);
+      if (!participant) return;
+      if (denyScreenShareIfBlocked(room, participant)) return;
+      if (room.activeScreenSharer?.socketId === socket.id) return;
+      grantScreenShare(room, participant);
     });
 
     safeOn('screen-share-stopped', ({ roomId }) => {
@@ -603,8 +619,8 @@ export const setupMeetingSocket = (io, deps = {}) => {
       if (!room) return;
       if (room.activeScreenSharer?.socketId === socket.id) {
         room.activeScreenSharer = null;
+        io.to(room.roomId).emit('screen-share-stopped', { socketId: socket.id });
       }
-      io.to(room.roomId).emit('screen-share-stopped', { socketId: socket.id });
     });
 
     // Screen share frame relay (restricted to active screen sharer)

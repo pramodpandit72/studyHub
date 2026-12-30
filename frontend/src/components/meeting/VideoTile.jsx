@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState } from 'react';
-import { Mic, MicOff, User, Volume2, Radio } from 'lucide-react';
+import { Mic, MicOff, User, Volume2, Radio, RotateCw, AlertTriangle } from 'lucide-react';
 
 export const VideoTile = ({
   stream,
@@ -10,6 +10,8 @@ export const VideoTile = ({
   isVideoEnabled = false,
   isLocal = false,
   isHost = false,
+  connectionState = 'connected',
+  onRetry = null,
   className = '',
 }) => {
   const videoRef = useRef(null);
@@ -31,8 +33,9 @@ export const VideoTile = ({
       setVideoTrackCount(activeTracks.length);
       if (activeTracks.length > 0 && videoRef.current) {
         const video = videoRef.current;
-        video.muted = isLocal;
-        video.defaultMuted = isLocal;
+        // Always mute <video> so remote audio plays through EXACTLY ONE <audio> element.
+        video.muted = true;
+        video.defaultMuted = true;
         video.playsInline = true;
         video.setAttribute('playsinline', '');
         video.setAttribute('webkit-playsinline', '');
@@ -223,14 +226,14 @@ export const VideoTile = ({
     }
   }, [stream, isLocal, isAudioEnabled]);
 
-  // Unlock audio playback on first user gesture in room (click, touch, keydown)
+  // Unlock remote audio element on first user gesture in room (click, touch, keydown)
   useEffect(() => {
     if (isLocal) return;
     const unlock = () => {
       if (audioRef.current && stream) {
         audioRef.current.play().catch(() => {});
       }
-      if (videoRef.current && stream && !isLocal) {
+      if (videoRef.current && stream) {
         videoRef.current.play().catch(() => {});
       }
     };
@@ -265,7 +268,7 @@ export const VideoTile = ({
           : 'border-neutral-800'
       } ${className}`}
     >
-      {/* Remote Audio Playback Element - delivers audio directly from stream */}
+      {/* Remote Audio Playback Element - single audio output per remote participant */}
       {!isLocal && stream && (
         <audio
           ref={audioRef}
@@ -274,12 +277,12 @@ export const VideoTile = ({
         />
       )}
 
-      {/* Video Element - muted only for local user to prevent echo; unmuted for remote participants to hear audio */}
+      {/* Video Element - ALWAYS muted so audio never doubles or echoes with <audio> above */}
       <video
         ref={videoRef}
         autoPlay
         playsInline
-        muted={isLocal}
+        muted={true}
         onPlaying={() => setIsVideoPlaying(true)}
         onLoadedMetadata={() => setIsVideoPlaying(true)}
         className={`w-full h-full object-contain transition-opacity duration-200 ${
@@ -298,6 +301,34 @@ export const VideoTile = ({
             hasActiveWebRTCVideo ? 'opacity-0 pointer-events-none z-0' : 'opacity-100 z-10'
           }`}
         />
+      )}
+
+      {/* Connection Failed / Retry Overlay (replaces silent black box) */}
+      {!isLocal && connectionState === 'failed' && !hasAnyVideoContent && (
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-4 bg-neutral-950/90 text-center gap-2">
+          <div className="w-11 h-11 rounded-full bg-rose-500/15 border border-rose-500/40 flex items-center justify-center text-rose-400">
+            <AlertTriangle size={20} aria-hidden="true" />
+          </div>
+          <p className="text-xs font-semibold text-neutral-200">Connection failed</p>
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="mt-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-emerald-700 hover:bg-emerald-600 text-white transition cursor-pointer"
+            >
+              <RotateCw size={12} aria-hidden="true" />
+              <span>Retry</span>
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Connecting Badge */}
+      {!isLocal && connectionState === 'connecting' && !hasAnyVideoContent && (
+        <div className="absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/70 border border-white/15 text-[11px] font-medium text-emerald-200">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <span>Connecting...</span>
+        </div>
       )}
 
       {/* Presenter connecting state or Avatar Fallback */}

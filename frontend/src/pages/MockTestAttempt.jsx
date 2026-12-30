@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { mockTestApi } from '../services/mockTest.api';
 import { PageLoader } from '../components/common/Loader';
+import { FullscreenThemeControls } from '../components/common/FullscreenThemeControls';
 import { useToast } from '../context/ToastContext';
 import { useTheme } from '../context/ThemeContext';
 import {
@@ -32,8 +33,6 @@ import {
   BookmarkCheck,
   ChevronDown,
   ChevronUp,
-  Sun,
-  Moon,
 } from 'lucide-react';
 
 export const MockTestAttempt = () => {
@@ -662,9 +661,18 @@ export const MockTestAttempt = () => {
             <ArrowLeft size={14} />
             Back to All Mock Tests
           </Link>
-          <span className="text-xs font-mono text-text-secondary">
-            Category: {test.category}
-          </span>
+          <div className="flex items-center gap-3">
+            <FullscreenThemeControls
+              show={isFullscreen}
+              fontScale={fontScale}
+              setFontScale={setFontScale}
+              activeDisplayTheme={activeDisplayTheme}
+              toggleTheme={toggleTheme}
+            />
+            <span className="text-xs font-mono text-text-secondary">
+              Category: {test.category}
+            </span>
+          </div>
         </div>
 
         <div className="card p-0 overflow-hidden rounded-2xl border border-border-color shadow-sm">
@@ -905,18 +913,27 @@ export const MockTestAttempt = () => {
     return (
       <div className="w-full max-w-none px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <div className="card p-6 sm:p-8 space-y-6 border-neutral-500 shadow-md">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-surface-100 dark:bg-surface-800 border border-border-color text-text-primary">
-              <History size={22} />
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-surface-100 dark:bg-surface-800 border border-border-color text-text-primary">
+                <History size={22} />
+              </div>
+              <div>
+                <h2 className="text-lg sm:text-xl font-bold text-text-primary">
+                  Active Test Session Detected
+                </h2>
+                <p className="text-xs text-text-secondary mt-0.5">
+                  An active assessment session was found for this mock test.
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-lg sm:text-xl font-bold text-text-primary">
-                Active Test Session Detected
-              </h2>
-              <p className="text-xs text-text-secondary mt-0.5">
-                An active assessment session was found for this mock test.
-              </p>
-            </div>
+            <FullscreenThemeControls
+              show={isFullscreen}
+              fontScale={fontScale}
+              setFontScale={setFontScale}
+              activeDisplayTheme={activeDisplayTheme}
+              toggleTheme={toggleTheme}
+            />
           </div>
 
           <div className="p-4 rounded-xl bg-surface-50 dark:bg-surface-800/50 border border-border-color space-y-3 text-xs">
@@ -1039,9 +1056,18 @@ export const MockTestAttempt = () => {
             <ArrowLeft size={14} />
             Back to All Mock Tests
           </Link>
-          <span className="text-xs font-mono text-text-secondary">
-            Category: {result.category || test.category}
-          </span>
+          <div className="flex items-center gap-3">
+            <FullscreenThemeControls
+              show={isFullscreen}
+              fontScale={fontScale}
+              setFontScale={setFontScale}
+              activeDisplayTheme={activeDisplayTheme}
+              toggleTheme={toggleTheme}
+            />
+            <span className="text-xs font-mono text-text-secondary">
+              Category: {result.category || test.category}
+            </span>
+          </div>
         </div>
 
         <div className="card p-0 overflow-hidden rounded-2xl border border-border-color shadow-sm">
@@ -1651,45 +1677,14 @@ export const MockTestAttempt = () => {
 
         <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
           {/* Fullscreen Accessibility Controls (TopStrip & Navbar are hidden in fullscreen) */}
-          {isFullscreen && (
-            <div className="flex items-center gap-1.5 mr-1">
-              <div
-                className="flex items-center gap-0.5 p-0.5 rounded-md border border-border-color bg-surface-100 dark:bg-surface-800"
-                role="group"
-                aria-label="Text size controls"
-              >
-                {[
-                  { id: 'sm', label: 'A-', title: 'Small text size' },
-                  { id: 'md', label: 'A', title: 'Default text size' },
-                  { id: 'lg', label: 'A+', title: 'Large text size' },
-                ].map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setFontScale(opt.id)}
-                    aria-pressed={fontScale === opt.id}
-                    title={opt.title}
-                    className={`px-1.5 py-1 rounded text-[11px] leading-none transition cursor-pointer ${
-                      fontScale === opt.id
-                        ? 'font-bold bg-emerald-700 text-white dark:bg-emerald-600'
-                        : 'text-text-secondary hover:text-text-primary'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label="Toggle light or dark mode"
-                title={activeDisplayTheme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
-                className="p-1.5 rounded-md border border-border-color bg-surface-100 dark:bg-surface-800 text-text-secondary hover:text-text-primary transition cursor-pointer"
-              >
-                {activeDisplayTheme === 'light' ? <Moon size={14} /> : <Sun size={14} />}
-              </button>
-            </div>
-          )}
+          <FullscreenThemeControls
+            show={isFullscreen}
+            fontScale={fontScale}
+            setFontScale={setFontScale}
+            activeDisplayTheme={activeDisplayTheme}
+            toggleTheme={toggleTheme}
+            className="mr-1"
+          />
 
           {/* Prominent Fullscreen Mode Button */}
           <button

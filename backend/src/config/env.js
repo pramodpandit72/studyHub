@@ -31,6 +31,13 @@ const env = {
   TEXT_SHARE_TTL_MINUTES: Math.min(Math.max(Number(process.env.TEXT_SHARE_TTL_MINUTES) || 30, 1), 1440),
   TEXT_SHARE_MAX_BYTES: Math.min(Math.max(Number(process.env.TEXT_SHARE_MAX_BYTES) || 100 * 1024, 1024), 1024 * 1024),
   TEXT_SHARE_MAX_ITEMS: Math.min(Math.max(Number(process.env.TEXT_SHARE_MAX_ITEMS) || 500, 10), 5000),
+  TURN_URLS: process.env.TURN_URLS || '',
+  TURN_SECRET: process.env.TURN_SECRET || '',
+  TURN_USERNAME: process.env.TURN_USERNAME || '',
+  TURN_CREDENTIAL: process.env.TURN_CREDENTIAL || '',
+  TURN_TTL_SECONDS: Math.min(Math.max(Number(process.env.TURN_TTL_SECONDS) || 3600, 60), 86400),
+  METERED_DOMAIN: process.env.METERED_DOMAIN || '',
+  METERED_API_KEY: process.env.METERED_API_KEY || '',
 };
 
 export default env;

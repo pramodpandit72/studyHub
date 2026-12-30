@@ -14,6 +14,7 @@ export const meetingApi = {
   end: (id) => api.post(`/meetings/${id}/end`),
   upcoming: () => api.get('/meetings/upcoming'),
   history: (params) => api.get('/meetings/history', { params }),
+  getTurnCredentials: () => api.get('/meetings/turn-credentials'),
   admit: (id, userId) => api.post(`/meetings/${id}/admit`, { userId }),
   remove: (id, userId) => api.post(`/meetings/${id}/remove`, { userId }),
 };
